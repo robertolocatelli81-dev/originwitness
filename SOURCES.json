@@ -25,6 +25,14 @@
      "why": "this check itself (.github/workflows/sources-drift.yml checks out fonti.py at this commit)"},
     {"id": "eudr-verifica-v4", "kind": "url-sha256", "ref": "https://eudr.webcloud.ec.europa.eu/tracesnt/ws/EUDRVerifyDeclarationServiceV4?xsd=3",
      "pinned": "cdb2ff77d98a3b3fcb7a5f1bd964d3b6c78ece5fcb38db22d2dcd8b83a391ec8",
-     "why": "schema of the answer read by bilancio/risposta_traces.py (production service, 30/12/2026); the overview answers are in norme/fonti.json"}
+     "why": "schema of the answer read by bilancio/risposta_traces.py (production service, 30/12/2026); the overview answers are in norme/fonti.json"},
+    {"id": "whisp", "kind": "github-release", "ref": "forestdatapartnership/whisp", "pinned": "v3.0.0a25",
+     "why": "newest version of Whisp whose results bilancio/whisp.py reads: a new release needs its columns read again (VERSIONI)"},
+    {"id": "whisp-strati", "kind": "github-commit", "ref": "forestdatapartnership/whisp@main:layers_description.md",
+     "pinned": "12b14048672c72b0dd4ab3740d2d3f1265297eaa",
+     "why": "description and origin of every map layer (bilancio/WHISP.md, 3): a changed layer may change meaning or licence"},
+    {"id": "whisp-termini", "kind": "github-commit", "ref": "forestdatapartnership/whisp-app@main:docs/terms-of-service.md",
+     "pinned": "b80862b6f31cca4daafa3f65958df576af129489",
+     "why": "terms of the Whisp API read on 30/12/2026 (bilancio/WHISP.md, 1)"}
   ]
 }

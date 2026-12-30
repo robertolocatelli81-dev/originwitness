@@ -57,6 +57,7 @@ inside the plot, `pixel_bordo` those the perimeter crosses with their centre out
 |---|---|---|
 | `bilancio.geo`, `bilancio.confini` | is this EUDR geolocation file acceptable, and inside the declared country? | module docstrings |
 | `bilancio.gfc` | how many 10 m pixels of each plot were forest in 2020 (JRC GFC2020 V4) | `bilancio/GFC.md` |
+| `bilancio.whisp` | what each of several 2020 forest maps says about each plot, read offline from a result of Whisp (Open Foris, FAO), and whether they disagree; never merged into one answer | `bilancio/WHISP.md` |
 | `bilancio.rischio` | EUDR country risk (Implementing Regulation (EU) 2025/1093) | module docstring |
 | `bilancio.dds` | build an EUDR due diligence statement valid on the official V4 XSD; each HS code checked against Annex I of the consolidated text of 18 September 2026 (Delegated Regulation (EU) 2026/2102, entries applying from 30 December 2027 included) | module docstring |
 | `bilancio.sd` | build the one-time EUDR simplified declaration of a micro or small primary operator (Art. 4a, Annex III) valid on the official SD V4 XSD: geolocation, postal addresses or cadastral identifiers; low-risk country of production; HS code checked against Annex I | module docstring |
@@ -108,7 +109,7 @@ Paths are under `originwitness/`. The core needs only the Python standard librar
 ## Data and licences
 
 Code: Apache-2.0. Our specifications and data: CC BY 4.0. Data from others keeps its own licence. `REUSE.toml` says which
-licence covers each file, and `NOTICE` where each piece of data comes from; large third-party datasets (JRC map, ANAC
+licence covers each file, and `NOTICE` where each piece of data comes from; large third-party datasets (JRC map, Whisp results, ANAC
 OCDS, GS1 schema) are read at run time and never copied into the repository. Results carry company
 identifiers, never names; VAT numbers in white-list receipts, procurement winners (some are natural persons) and
 TRACES verification numbers are stored only as a two-level HMAC with the operator's key. To let someone check one
@@ -138,9 +139,13 @@ suites, not a W3C certification. Nor is it related to Witness, the in-toto proje
   answer, and `bilancio.risposta_traces` compares it with the retention record. The answer is not signed: **a saved answer is worth
   as much as whoever saved it**, and `positivo_con_risposta` says no more than that. The format comes from the published V4
   schemas and samples, read on 30 December 2026; no real answer has been read.
+- `bilancio.whisp` reads the file the operator downloaded; it does not run Whisp and does not check the values against the maps. The
+  file is not signed. Only maps whose licence was clear on 30 December 2026 are read: seven, listed in `bilancio/WHISP.md`; the
+  others are named without their value. "In agreement" can mean that all of them say forest. The format comes from Whisp's published
+  code: no real result has been read, and the Whisp files used in the tests have invented values.
 - An outside document that contains or names one of our receipts is refused (`fascicolo/FASCICOLO.md`, 2.5). Example: a text
   report that prints the receipt's `originwitness-white-list-ricevuta/0.2` line cannot be attached; attach the receipt. The outputs of
-  `ocds`, `equivalenza` and `gfc` and the protocol records cannot be attached in this version: attach the document they come from.
+  `ocds`, `equivalenza`, `gfc` and `whisp` and the protocol records cannot be attached in this version: attach the document they come from.
 - A cut or damaged JSON file of someone else whose first key is also a key of our receipts is refused as "cut receipt". Example:
   `{"url":"https://example.org/a` (cut there) is refused, while the whole `{"url":"https://example.org/a"}` is kept.
 - A valid Italian VAT number here has the form and the check digit of the Ministerial Decree of 23 December 1976, and is not

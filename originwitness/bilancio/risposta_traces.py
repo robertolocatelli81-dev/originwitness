@@ -10,7 +10,7 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from originwitness.base import cli, file_privato, registro
 from originwitness.base._nucleo.canonical import canonical_json_jcs
@@ -237,10 +237,9 @@ def della_scheda(r, scheda):
         raise RispostaNonValida("verifica: la scheda non dice così")
     if r["esito"] == INESISTENTE and r["verifica"] != UGUALE:
         raise RispostaNonValida("inesistente: il sistema lo dice della coppia dei numeri, e la scheda non ha quello di verifica")
-    if r["risposta"] == VERIFICA:
-        presentata = datetime.fromisoformat(scheda["data_inizio"] + "T00:00:00+00:00")
-        if _istante(r["data"], "data") + timedelta(days=1) < presentata:
-            raise RispostaNonValida("data: la verifica è di prima della presentazione scritta nella scheda")
+    if r["risposta"] == VERIFICA and \
+            (conserva._data(scheda["data_inizio"], "data_inizio") - _istante(r["data"], "data").date()).days > 1:
+        raise RispostaNonValida("data: la verifica è di prima della presentazione scritta nella scheda")
     return r
 
 

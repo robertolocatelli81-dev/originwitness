@@ -66,6 +66,12 @@ class Risposta(unittest.TestCase):
         self.assertEqual(fa(SD, verifica(), richiesta())["verifica"], "non_in_scheda")
         self.assertEqual(fa(DDS, verifica(quando="2026-11-14T00:00:00"), richiesta())["esito"], "utilizzabile")      # il fuso: un giorno
 
+        for quando in ("9999-12-31T23:59:59Z", "9999-12-31T23:59:59-14:00", "0001-01-01T00:00:00+14:00", "2026-12-29T24:00:00Z"):
+            try:                                                                                       # agli estremi un motivo, mai un'altra eccezione
+                fa(DDS, verifica(quando=quando), richiesta())
+            except T.RispostaNonValida:
+                pass
+
     def test_elenco(self):
         altra = voce("26BEZZZZZZZZZZ", "ALTRO123")
         for status in T.STATI:

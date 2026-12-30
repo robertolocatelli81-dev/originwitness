@@ -190,6 +190,11 @@ def _dentro(x, y, anelli):
     return d
 
 
+def trovato(e):
+    """Ciò che geo.py ha trovato sul file resta nell'esito: un punto di 500 ettari è «non conforme» e si contava in silenzio."""
+    return {k: v for k, v in e.items() if k in ("esito", "serve_poligono", "paese_non_controllato") or k.startswith("avvisi_")}
+
+
 def copertura(testo, prendi=None, url=COG):
     """Conta i pixel di foresta 2020 dentro gli appezzamenti (centri dei pixel nei poligoni; per i punti il pixel che
     li contiene). → dict con formato, conteggi per appezzamento e totali, ETag, impronte delle tessere."""
@@ -255,9 +260,7 @@ def copertura(testo, prendi=None, url=COG):
         risultati.append({"tipo": "punto", "pixel": 1, "pixel_foresta": px(*cella(lon, lat))})
     if totale > MAX_PIXEL:
         raise GfcNonValido(f"oltre {MAX_PIXEL} pixel in tutto")
-    # ciò che geo.py ha trovato sul file resta nell'esito: un punto di 500 ettari è «non conforme» e si contava in silenzio
-    trovato = {k: v for k, v in e.items() if k in ("esito", "serve_poligono", "paese_non_controllato") or k.startswith("avvisi_")}
-    return {"formato": FORMATO, "geolocalizzazione": trovato, "fonte": {"url": url, "etag": cog.etag, "citazione": CITAZIONE, "senza_dato": cog.senza_dato},
+    return {"formato": FORMATO, "geolocalizzazione": trovato(e), "fonte": {"url": url, "etag": cog.etag, "citazione": CITAZIONE, "senza_dato": cog.senza_dato},
             "appezzamenti": risultati,
             "pixel": sum(r["pixel"] for r in risultati), "pixel_foresta": sum(r["pixel_foresta"] for r in risultati),
             "pixel_bordo": sum(r.get("pixel_bordo", 0) for r in risultati),

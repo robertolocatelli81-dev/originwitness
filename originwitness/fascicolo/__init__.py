@@ -9,7 +9,7 @@ import re
 from originwitness.base import registro as R
 from originwitness.base._nucleo.canonical import canonical_json_jcs
 from originwitness.base._nucleo.jsonio import JsonRefused, json_loads_bounded, json_loads_strict
-from originwitness.bilancio import conserva, gfc, risposta_traces
+from originwitness.bilancio import conserva, gfc, risposta_traces, whisp
 from originwitness.legalita import equivalenza, ocds, protocolli, white_list
 
 FORMATO = "originwitness-fascicolo/0.3"
@@ -30,7 +30,7 @@ PER_TIPO = (*POSITIVI, *NEGATIVI, "mancante")
 # un documento esterno non è una nostra ricevuta (FASCICOLO.md, 2.5): i nomi dei formati, in qualunque versione, e le chiavi
 # con cui comincia una ricevuta tagliata prima del nome
 NOMI = re.compile(b"|".join(re.escape(m.FORMATO.partition("/")[0].encode()) + rb"/[0-9]"
-                            for m in (white_list, conserva, equivalenza, protocolli, ocds, gfc, risposta_traces)))
+                            for m in (white_list, conserva, equivalenza, protocolli, ocds, gfc, risposta_traces, whisp)))
 PRIMA_CHIAVE = re.compile(rb'\{[ \t\r\n]*(?:"([a-z0-9_]*)("|\Z)|\Z)')
 # della risposta TRACES solo la prima in ordine canonico: «data» o «stato» aprono anche file di altri
 CHIAVI_RICEVUTE = {k.encode() for k in white_list.CHIAVI | conserva.CHIAVI | {min(risposta_traces.CHIAVI)}}

@@ -21,7 +21,10 @@ Of the new outcomes only `positivo_con_risposta` is a positive one. Negative att
   the operator saved it, and compares it with the retention record. The program does not connect to the system. The answer is
   not signed, and the receipt says that it is worth as much as whoever saved it. The verification number and the names in the
   answer never enter the receipt.
-- An outside document that names the format of this new receipt is refused, like those of the other receipts.
+- An outside document that names the format of this new receipt, or of the `bilancio.whisp` report, is refused, like those of the other receipts.
+- New `bilancio.whisp` (`bilancio/WHISP.md`): reads offline a result of Whisp (Open Foris, FAO; versions 3.0.0a24 and 3.0.0a25),
+  checks that its plots are those of the geolocation file, and keeps what each 2020 forest map says, with its licence and citation.
+  Maps that disagree are reported as such; there is no single answer. Layers whose rights are not clear are named, not read.
 - `bilancio.geo` compares the polygons of a file two by two and reports the pairs that have an area in common, with the
   hectares, in the new key `avvisi_sovrapposizione` (`bilancio/sovrapposizioni.py`, standard library only). It is a warning:
   no file changes from `conforme` to anything else. The same key appears in the reports of `bilancio.dds`, `bilancio.sd` and

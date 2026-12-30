@@ -90,6 +90,10 @@ Questo repository contiene dati di terzi, ciascuno con la sua licenza:
   Commission, Joint Research Centre, doi:10.2905/JRC.3KATEH8), licenza EUPL v1.2 nella scheda del catalogo JRC (letta
   il 2/12/2026; il 29/12/2026 il catalogo e il server della mappa rinviavano a una pagina di sospensione temporanea
   dei servizi e la scheda non si è potuta rileggere); originwitness/bilancio/gfc.py legge a pezzi il COG pubblicato dal JRC e porta la citazione in ogni esito.
+- Dati usati a richiesta, non inclusi nel repository: i risultati di Whisp (Open Foris, FAO; https://github.com/forestdatapartnership/whisp,
+  programma MIT, letto il 30/12/2026) che l'operatore scarica. originwitness/bilancio/whisp.py ne legge il formato, senza codice di Whisp. Ogni
+  strato è di chi lo pubblica; licenza e citazione dei sette letti (JRC; University of Maryland GLAD, due; ESA WorldCover; Google per
+  la Forest Data Partnership; MapBiomas; BNETD) sono in originwitness/bilancio/WHISP.md e in ogni esito.
 - Dati usati a richiesta, non inclusi nel repository: dati OCDS di ANAC (Autorità Nazionale Anticorruzione) tramite
   l'Open Contracting Partnership (publication 117), licenza dell'editore dichiarata CC BY 4.0; originwitness/legalita/ocds.py legge
   il file che l'operatore scarica.

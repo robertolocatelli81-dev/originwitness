@@ -104,12 +104,12 @@ Una ricevuta «assente» allegata come documento esterno passerebbe per un file 
 `documento_esterno` che, tolti i byte NUL (UTF-16 e UTF-32), i BOM e gli spazi in testa e sciolte le sequenze `\u00XX`
 e `\/`:
 - nomina il formato di una ricevuta di questo progetto (white list, conservazione, equivalenza, protocollo di legalità,
-  OCDS, GFC, risposta TRACES), in qualunque versione e in qualunque punto; oppure
+  OCDS, GFC, risposta TRACES, Whisp), in qualunque versione e in qualunque punto; oppure
 - comincia con `{` e una chiave, anche tagliata, di una ricevuta white list o di una scheda, o `avvertenza` (la prima di una
   risposta TRACES), e non è JSON intero: è una ricevuta tagliata.
 
 Conseguenze: una credenziale o un documento che contiene una nostra ricevuta, o ne nomina il formato, non si allega come
-documento esterno; si allega la ricevuta. Le ricevute di equivalenza, OCDS e GFC e le schede dei protocolli non si allegano
+documento esterno; si allega la ricevuta. Gli esiti di equivalenza, OCDS, GFC e Whisp e le schede dei protocolli non si allegano
 in questa versione: si allega il documento da cui vengono. Un file compresso o cifrato non si apre: ciò che contiene
 non si vede, e vale comunque al più `positivo_dichiarato`. Il file della risposta TRACES ha in chiaro il numero di verifica
 e il nome di chi ha operato: si allega la ricevuta, non il file.
