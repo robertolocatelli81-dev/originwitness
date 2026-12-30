@@ -389,9 +389,10 @@ class MarcheCostruite(unittest.TestCase):
 
     def test_openssl_che_non_parte(self):
         g = self.v["casi"][0]["gettone"]
-        with mock.patch.object(O, "run_openssl", side_effect=O.NotRun("not_started", "assente")):
-            with self.assertRaisesRegex(M.MarcaNonOttenuta, "openssl"):
-                self.verifica(g)
+        for motivo in ("not_started", "unknown_option"):      # il secondo: OpenSSL 1.1.1 (CI del 30/12/2026, macos-15-intel)
+            with mock.patch.object(O, "run_openssl", side_effect=O.NotRun(motivo, "prova")):
+                with self.assertRaisesRegex(M.MarcaNonOttenuta, "serve OpenSSL 3 o successivo .*LibreSSL"):
+                    self.verifica(g)
 
     def test_ora_che_il_nucleo_non_legge(self):
         g = self.v["casi"][0]["gettone"]

@@ -3,7 +3,7 @@ RFC 7946 §3.1.1 (rettilinei in lon/lat, passati come 400 punti per lato), misur
 non la usa."""
 # Dati di prova inventati: imprese, identificativi, persone, documenti, importi. Veri, e nominati dove si usano: norme,
 # luoghi, indirizzi di enti pubblici, vettori pubblicati da altri.
-import json, os, random, sys, unittest
+import json, os, random, subprocess, sys, unittest
 from fractions import Fraction
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -466,16 +466,78 @@ class TestErroriComuni(unittest.TestCase):
         return controlla('{"type":"Polygon","coordinates":[[[' + x + ',45.0' + altitudine + '],[10.1,45.0],[10.1,45.1],['
                            + x + ',45.0]]]}')
 
+    def test_senza_libmpdec_gli_stessi_esiti(self):
+        # CI del 30/12/2026: il Python 3.15 dei runner Linux aveva solo la Decimal scritta in Python, che legge ogni
+        # esponente. 160 numeri scritti, due letture ciascuno; su un Python a 32 bit «com'è» è la libreria in C con
+        # la soglia a 425000000
+        codice = ("import sys; sys.path.insert(0, sys.argv[1])\n"
+                  "if sys.argv[2] == 'senza': sys.modules['_decimal'] = None\n"
+                  "import decimal; import %s as G\n"
+                  "if sys.argv[2] == 'senza': assert '_pydecimal' in sys.modules\n"
+                  "for m in ('0', '1', '-1.5', '99.' + '9' * 20):\n"
+                  "    for s in ('e', 'E+', 'e-', 'e-000'):\n"
+                  "        for n in (1, 2, 7, 8, 9, 10, 12, 17, 19, 25):\n"
+                  "            for f in (G._cifre, lambda x: str(x.esatto())):\n"
+                  "                try: r = f(G.Numero(m + s + '9' * n))\n"
+                  "                except G.Rifiuto as e: r = str(e)\n"
+                  "                print(m, s, n, r)\n") % G.__name__
+        radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        esiti = [subprocess.run([sys.executable, "-c", codice, radice, come], capture_output=True, text=True, timeout=60)
+                 for come in ("com'è", "senza")]
+        self.assertEqual([e.returncode for e in esiti], [0, 0], esiti[1].stderr[-400:])
+        self.assertEqual(esiti[0].stdout.count("\n"), 320)
+        self.assertEqual(esiti[0].stdout, esiti[1].stdout)
+
+    def test_esponente_fino_a_otto_cifre(self):
+        # il confine, dai due lati, con gli zeri davanti che non contano: sotto passa, sopra è un rifiuto col motivo
+        for x, atteso in (("0e" + "9" * 8, (1, 0, 0)), ("0E+" + "0" * 40 + "9" * 8, (1, 0, 0)), ("15e-00000007", (1, 15, -7)),
+                          ("0.000000015e+00000008", (1, 15, -1)), ("-1.5e1", (-1, 15, 0))):
+            self.assertEqual(G._cifre(G.Numero(x)), atteso, x)
+            self.assertEqual(G.Numero(x).esatto(), __import__("decimal").Decimal(x), x)
+        self.assertEqual(G.Numero("1e-" + "9" * 8).esatto().as_tuple().exponent, -99999999)
+        for x in ("0e" + "9" * 9, "0e1" + "0" * 8, "0E+0001" + "0" * 8, "1e-1" + "0" * 8, "1.5E-" + "9" * 9, "0e425000001"):
+            for f in (G._cifre, lambda n: n.esatto()):
+                with self.assertRaisesRegex(G.Rifiuto, "esponente fuori misura", msg=x):
+                    f(G.Numero(x))
+
+    def test_cifre_non_ascii_non_sono_numeri(self):
+        # float() e Decimal() le leggono; il lettore JSON scritto in Python le passava fino a Python 3.11 (PyPy 3.10,
+        # 30/12/2026): lo stesso file era «conforme» lì e «non è JSON» con il modulo in C
+        for x in ("1\uff16", "1.\uff15", "1e\uff15", "\u0661", "1_0", " 1", "1 ", "+1", "01", "1.", ".5", "0x10", "1e", "inf", "nan", ""):
+            with self.assertRaisesRegex(G.Rifiuto, "non è JSON", msg=ascii(x)):
+                G.Numero(x)
+        for x in ("0", "-0", "10", "-1.50", "1e5", "1E+5", "0.1e-05", "0e0"):
+            self.assertEqual(G.Numero(x).testo, x)
+        codice = ("import sys; sys.path.insert(0, sys.argv[1])\n"
+                  "if sys.argv[2] == 'senza': sys.modules['_json'] = None\n"
+                  "import json.scanner; import %s as G\n"
+                  "if sys.argv[2] == 'senza': assert json.scanner.c_make_scanner is None\n"
+                  "for x in ('10.12345\\uff16', '1\\uff10.123456', '10.123456e\\uff10', '10.123456'):\n"
+                  "    r = G.controlla('{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":"
+                  "{\"ProducerCountry\":\"IT\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[' + x + ',45.123456]}}]}')\n"
+                  "    print(ascii(x), r['esito'], r.get('motivo'))\n") % G.__name__
+        radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        esiti = [subprocess.run([sys.executable, "-c", codice, radice, come], capture_output=True, text=True, timeout=60)
+                 for come in ("com'è", "senza")]
+        self.assertEqual([e.returncode for e in esiti], [0, 0], esiti[1].stderr[-400:])
+        self.assertEqual(esiti[0].stdout.split("\n")[:3], ["'10.12345\\uff16' rifiutato non è JSON: JSONDecodeError",
+                                                           "'1\\uff10.123456' rifiutato non è JSON: JSONDecodeError",
+                                                           "'10.123456e\\uff10' rifiutato non è JSON: JSONDecodeError"])
+        self.assertTrue(esiti[0].stdout.split("\n")[3].startswith("'10.123456' conforme"), esiti[0].stdout)
+        self.assertEqual(esiti[0].stdout, esiti[1].stdout)
+
     def test_numeri_che_farebbero_interi_enormi(self):
         # revisione del 14/12/2026: 0e9999999 (9 caratteri) teneva il controllo 35 s, 0e99999999 oltre un minuto;
         # una mantissa di 5000 cifre e un esponente di 25 cifre uscivano come ValueError e decimal.InvalidOperation.
         # Prima _cifre da sola, senza fare potenze: se torna a lasciar passare questi numeri il test si ferma qui,
         # e non arriva a controlla(), che con essi chiederebbe 10**(10**12)
-        self.assertEqual(G._cifre(G.Numero("0e999999999999")), (1, 0, 0))               # è zero, comunque scritto
-        self.assertEqual(G._cifre(G.Numero("-0.0e+999999999999")), (1, 0, 0))
+        self.assertEqual(G._cifre(G.Numero("0e99999999")), (1, 0, 0))                   # è zero, comunque scritto
+        self.assertEqual(G._cifre(G.Numero("-0.0e+99999999")), (1, 0, 0))
         self.assertEqual(G._cifre(G.Numero("-1800e-1")), (-1, 1800, -1))
-        casi = (("1e-999999999999", "30 decimali"), ("0e-999999999999", "30 decimali"),
+        casi = (("1e-99999999", "30 decimali"), ("0e-99999999", "30 decimali"),
+                ("0e999999999999", "esponente"), ("1e-999999999999", "esponente"), ("0e999999999", "esponente"),
                 ("0e" + "9" * 25, "esponente"), ("1e-" + "9" * 25, "esponente"),
+                ("0e" + "9" * 18, "esponente"), ("1e-" + "9" * 18, "esponente"), ("0E+1" + "0" * 17, "esponente"),
                 ("10." + "1" * 5000, "64 caratteri"), ("0." + "0" * 5000, "64 caratteri"),
                 ("0e" + "9" * 5000, "64 caratteri"), ("10.5e+" + "0" * 59, "64 caratteri"))
         for x, parola in casi:
@@ -483,8 +545,8 @@ class TestErroriComuni(unittest.TestCase):
                 G._cifre(G.Numero(x))
             self.assertIn(parola, str(c.exception))
         self.assertEqual(G._cifre(G.Numero("10.5e+" + "0" * 58)), (1, 105, -1))         # 64 caratteri: passa
-        self.assertEqual(self.con("0e999999999999")["esito"], "conforme")
-        self.assertEqual(self.con("-0.0e+999999999999")["esito"], "conforme")
+        self.assertEqual(self.con("0e99999999")["esito"], "conforme")
+        self.assertEqual(self.con("-0.0e+99999999")["esito"], "conforme")
         for x, parola in casi:
             r = self.con(x)
             self.assertEqual(r["esito"], "rifiutato", x[:30])

@@ -90,7 +90,7 @@ Paths are under `originwitness/`. The core needs only the Python standard librar
 - **Ed25519 keys and signatures off the subgroup** are refused before the library's equation: a key that RFC 8032
   does not decode, of small or of mixed order, and an R of small order (rule of the common core,
   `tests/test_ed25519_ordine_20261225.py`). The library alone takes some of them.
-- **Tests**: 33 test files, 519 tests, green on 30 December 2026 on our own arm64 Mac with the steps of the CI: on
+- **Tests**: 33 test files, 522 tests, green on 30 December 2026 on our own arm64 Mac with the steps of the CI: on
   Python 3.10 to 3.15, both with the standard library alone (tests of the optional groups skipped) and with the
   optional groups and the outside files (nothing skipped); with generative inputs on the closed formats and mutation
   testing of the verification code; CI for Linux, macOS and Windows, x86_64 and arm64, with and without the
@@ -159,6 +159,11 @@ suites, not a W3C certification. Nor is it related to Witness, the in-toto proje
 - A polygon across the antimeridian is not split: it gets a warning in `avvisi_area`, and the area computed for it is
   wrong.
 - EU VAT numbers other than Italian are checked for form only; EUID syntax is not fixed by law, the form in use is.
+- RFC 3161 time-stamps are verified with the `openssl` command found on PATH, and it must be OpenSSL 3 or later:
+  OpenSSL 1.1.1 and LibreSSL (the `openssl` of macOS) are not enough. With one of those, or none, no time-stamp is called
+  verified: the check says that OpenSSL 3 is needed, unless it has already refused the stamp for a reason found before
+  that step (another imprint, for example). Obtaining a time-stamp does not build the path to a trusted certificate, and
+  works with OpenSSL 1.1.1 and LibreSSL too.
 - VC 2.0 needs the `vc` group (Python ≥ 3.10); SLH-DSA proofs also need the `pq` group (SLH-DSA package, LGPL-3.0).
 - The post-quantum suites follow a W3C First Public Working Draft: suite names may change before it becomes a standard.
 - The default RFC 3161 time-stamp authority (freetsa.org) signs with ECDSA P-384 and SHA-512, under an RSA 4096

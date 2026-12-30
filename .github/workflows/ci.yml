@@ -81,8 +81,19 @@ jobs:
         run: |
           git ls-files --eol | awk '$2 != "w/lf" && $2 != "w/none" && $2 != "w/-text" {print; bad=1} END {exit bad}'
           ! git ls-files -z | xargs -0 grep -lI $'\r' --
-      - name: interprete
-        run: python -c "import sys, platform; print(sys.version, platform.platform())"
+      - name: OpenSSL 3 nel PATH dei Mac che non l'hanno (macos-15-intel ha OpenSSL 1.1.1, che non conosce -propquery)
+        if: runner.os == 'macOS'
+        run: |
+          # solo dove serve: macos-26 ha OpenSSL 4 e resta provato con quello
+          case "$(openssl version 2>/dev/null)" in
+            "OpenSSL 1."*|LibreSSL*|"")
+              brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+              echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH" ;;
+          esac
+      - name: interprete e openssl
+        run: |
+          python -c "import sys, platform; print(sys.version, platform.platform())"
+          openssl version
       - name: la copia di omega-nucleo-comune è quella del tag firmato v0.11.0, senza modifiche
         run: |
           git clone -q --depth 1 --branch v0.11.0 https://github.com/robertolocatelli81-dev/omega-nucleo-comune.git "$RUNNER_TEMP/nucleo"

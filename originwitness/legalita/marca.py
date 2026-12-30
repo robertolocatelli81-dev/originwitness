@@ -159,7 +159,8 @@ def _controlla(digest_hex, tsr, ca):
     # il percorso si giudica all'ora della marca, non a oggi: un certificato scaduto dopo non la rende falsa
     esito = controllo(gettone, "sha256", bytes.fromhex(digest_hex), istante)
     if esito[1] == "not_run":
-        raise MarcaNonOttenuta("openssl assente o non partito: la marca non si può controllare")
+        raise MarcaNonOttenuta("la marca non si può controllare: serve OpenSSL 3 o successivo come «openssl» nel PATH "
+                               "(OpenSSL 1.1.1 e LibreSSL non bastano), e deve partire")
     return esito
 
 
@@ -185,7 +186,8 @@ def verifica_rfc3161(digest_hex, marca, ca_file):
     """True solo se la firma della TSA è valida e risale a un certificato di `ca_file`, lo stato è granted e l'impronta è
     quella attesa; False se una di queste manca, o se il token è firmato su un digest che il nucleo non ammette oggi (MD5,
     SHA-1), o se la catena ha bisogno di una chiave che non ammette. ca_file assente o vuoto: ValueError (senza il
-    certificato della TSA una marca non si può dire verificata). openssl assente: MarcaNonOttenuta."""
+    certificato della TSA una marca non si può dire verificata). Senza OpenSSL 3 o successivo: MarcaNonOttenuta, se il
+    rifiuto non è già venuto da ciò che si legge prima (impronta, forma)."""
     _digest(digest_hex)
     if not ca_file or not os.path.isfile(ca_file):
         raise ValueError("ca_file: i certificati della TSA (radice e certificato di firma, in un solo file PEM)")

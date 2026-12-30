@@ -80,11 +80,32 @@ MAX_CONFRONTI_FILE = 100_000_000        # le stesse coppie, sommate su tutto il 
 NUMERO = re.compile(r"-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?")
 
 
+ESPONENTE = re.compile(r"[eE][+-]?0*([0-9]+)\Z")
+MAX_CIFRE_ESPONENTE = 8                 # contate dopo gli zeri davanti
+
+
+def _decimale(testo):
+    """Decimal del testo, con un limite nostro sull'esponente: MAX_CIFRE_ESPONENTE cifre. Senza, lo stesso file avrebbe
+    esiti diversi su macchine diverse. Misurato il 30/12/2026 su Python 3.13: la libreria in C a 64 bit rifiuta da
+    1e1000000000000000000 e da 1e-1999999999999999998 (prima, se ci sono cifre davanti); quella a 32 bit già oltre
+    425000000, nove cifre; quella in Python legge gli esponenti di ogni lunghezza che arriva qui, ed è la sola che ha il
+    Python 3.15 dei runner Linux di GitHub. Otto cifre stanno sotto tutte le soglie, anche con i 64 caratteri di
+    MAX_CARATTERI davanti."""
+    m = ESPONENTE.search(testo)
+    if m and len(m[1]) > MAX_CIFRE_ESPONENTE:
+        raise ArithmeticError(f"esponente con più di {MAX_CIFRE_ESPONENTE} cifre")
+    return Decimal(testo)
+
+
 class Numero:
     """Un numero JSON con il testo con cui è scritto."""
     __slots__ = ("testo", "valore")
 
     def __init__(self, testo):
+        # json senza il suo modulo in C legge come cifre anche «６», fino a Python 3.11 (misurato su PyPy 3.10 il
+        # 30/12/2026), e float() le prende su ogni Python: lo stesso motivo che dà il modulo in C
+        if not NUMERO.fullmatch(testo):
+            raise Rifiuto("non è JSON: JSONDecodeError")
         self.testo, self.valore = testo, float(testo)
 
     def esatto(self, nome="numero"):
@@ -92,8 +113,8 @@ class Numero:
         if len(self.testo) > MAX_CARATTERI:
             raise Rifiuto(f"{nome}: più di {MAX_CARATTERI} caratteri")
         try:
-            return Decimal(self.testo)
-        except ArithmeticError:           # decimal.InvalidOperation: esponente di una ventina di cifre
+            return _decimale(self.testo)
+        except ArithmeticError:
             raise Rifiuto(f"{nome} {self.testo[:40]} con un esponente fuori misura") from None
 
     def decimali(self):
@@ -189,8 +210,8 @@ def _cifre(n):
     if len(n.testo) > MAX_CARATTERI:
         raise Rifiuto(f"coordinata scritta con più di {MAX_CARATTERI} caratteri")
     try:
-        t = Decimal(n.testo).as_tuple()
-    except ArithmeticError:               # decimal.InvalidOperation: esponente di una ventina di cifre
+        t = _decimale(n.testo).as_tuple()
+    except ArithmeticError:
         raise Rifiuto(f"coordinata {n.testo} con un esponente fuori misura")
     if t.exponent < -MAX_DECIMALI:
         raise Rifiuto(f"coordinata {n.testo} con più di {MAX_DECIMALI} decimali: "
