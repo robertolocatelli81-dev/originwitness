@@ -2,6 +2,10 @@
 
 ## 0.3.0 — unreleased
 
+- `bilancio.geo` compares the polygons of a file two by two and reports the pairs that have an area in common, with the
+  hectares, in the new key `avvisi_sovrapposizione` (`bilancio/sovrapposizioni.py`, standard library only). It is a warning:
+  no file changes from `conforme` to anything else. The same key appears in the reports of `bilancio.dds`, `bilancio.sd` and
+  `bilancio.gfc`. Up to 0.2.0 only two identical polygons were noticed.
 - `bilancio/gs1.py` said that implementing the GS1 EUDR standard is royalty-free. GS1 promises less: its own intellectual
   property royalty-free to the greatest extent possible, or when necessary under a RAND licence, and patents of third
   parties are excluded. The sentence is corrected (`bilancio/GS1.md` already said it right); no code changes.

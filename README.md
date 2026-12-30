@@ -155,7 +155,10 @@ suites, not a W3C certification. Nor is it related to Witness, the in-toto proje
   be a FeatureCollection"), not something we measured on the system.
 - Longitude and latitude written in the wrong order are noticed only when the position, as written, is far from every
   country, or outside the declared one. With no country declared the result says that the place was not checked.
-- Two identical polygons get a warning in `avvisi_area`; two that overlap in part are not looked for.
+- Polygons of the same file that overlap get a warning in `avvisi_sovrapposizione`, with the pair and the hectares in common;
+  the verdict does not change. A shared border is not an overlap, and neither is a strip as thin as the truncation to 6
+  decimals (about 11 cm): such a strip is not reported. Points are not compared, and neither are polygons in different files
+  of one statement. The search stops after 3 million comparisons or 1000 pairs, and the warning then says so.
 - A polygon across the antimeridian is not split: it gets a warning in `avvisi_area`, and the area computed for it is
   wrong.
 - EU VAT numbers other than Italian are checked for form only; EUID syntax is not fixed by law, the form in use is.

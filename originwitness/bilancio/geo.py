@@ -282,6 +282,12 @@ _NODI = [math.pi * (k + 0.5) / 64 for k in range(64)]
 SERIE = [(m, sum(_q(math.sin(x)) * math.sin(m * x) for x in _NODI) / 32 / _QP) for m in range(1, 16, 2)]
 
 
+def media_seno(f1, f2):
+    """La media del seno della latitudine autalica lungo un lato dritto fra le latitudini f1 e f2, in gradi."""
+    meta, mezzo = math.radians(f1 + f2) / 2, math.radians(f2 - f1) / 2
+    return sum(c * math.sin(m * meta) * (math.sin(m * mezzo) / (m * mezzo) if mezzo else 1.0) for m, c in SERIE)
+
+
 def area_ettari(anello):
     """Area di un anello chiuso [(lon, lat), ...] sull'ellissoide WGS 84, in ettari. Lati rettilinei in longitudine e
     latitudine come in RFC 7946 §3.1.1, sulla sfera di uguale area (raggio autalico): ogni lato vale la sua differenza di
@@ -290,9 +296,7 @@ def area_ettari(anello):
     lati da un polo all'altro costava 7 secondi)."""
     s = 0.0
     for (l1, f1), (l2, f2) in zip(anello, anello[1:]):
-        meta, mezzo = math.radians(f1 + f2) / 2, math.radians(f2 - f1) / 2
-        media = sum(c * math.sin(m * meta) * (math.sin(m * mezzo) / (m * mezzo) if mezzo else 1.0) for m, c in SERIE)
-        s += math.radians(l2 - l1) * media
+        s += math.radians(l2 - l1) * media_seno(f1, f2)
     return abs(s) * R_AUTALICO ** 2 / 10_000
 
 
@@ -385,6 +389,7 @@ def _poligono(c, dove, esito):
     a = area_ettari(pos)
     if a == 0:
         raise Rifiuto(f"{dove}: poligono di area nulla")
+    esito["_anelli"].append((dove, [tr]))
     return a
 
 
@@ -494,17 +499,21 @@ def controlla(testo, bovini=False, paese=None, confronti=None):
     quelle in una zona senza codice ISO vanno in 'paese_non_controllato'. I difetti di un poligono che comparirebbero
     solo arrotondando a 6 decimali sono un avviso in 'avvisi_arrotondamento', mai un rifiuto. 'avvisi_area': un punto
     senza Area (vale 4 ettari per il sistema), un poligono la cui Area dichiarata dista oltre il 10 % da quella
-    calcolata e un poligono uguale a uno già letto (stessi lati; due che si sovrappongono solo in parte non si
-    cercano). 'avvisi_posizioni': posizioni con più di tre elementi, bbox malformato o che non contiene le posizioni. Senza un paese il luogo non si controlla, e
+    calcolata e un poligono uguale a uno già letto (stessi lati).
+    'avvisi_sovrapposizione': le coppie di poligoni del file che hanno un'area in comune, con gli ettari, e se la ricerca non
+    è stata completa (originwitness/bilancio/sovrapposizioni.py). 'avvisi_posizioni': posizioni con più di tre elementi, bbox malformato o che non contiene le posizioni. Senza un paese il luogo non si controlla, e
     l'esito lo dice in 'paese_non_controllato'; due coordinate scambiate si vedono solo se cadono lontano da ogni
-    paese. confronti: un elenco di un intero, lo stesso per più file della stessa dichiarazione, perché il tetto
-    MAX_CONFRONTI_FILE valga per tutti insieme (bilancio.dds, bilancio.sd). Un paese che non è un codice assegnato, o un file che non è testo né byte, è un errore di chi chiama:
+    paese. confronti: un elenco che comincia come [0], lo stesso per più file della stessa dichiarazione, perché il tetto
+    MAX_CONFRONTI_FILE e quello delle sovrapposizioni valgano per tutti insieme (bilancio.dds, bilancio.sd). Un paese che non è un codice assegnato, o un file che non è testo né byte, è un errore di chi chiama:
     ValueError."""
     if paese is not None and not (isinstance(paese, str) and paese in PAESI_ISO):
         raise ValueError(f"paese {paese!r}: non è un codice assegnato di ISO 3166-1")
+    from . import sovrapposizioni        # qui: importa questo modulo
+    confronti = [0] if confronti is None else confronti
+    confronti += [[0]] * (len(confronti) == 1)                          # il secondo posto conta il lavoro delle sovrapposizioni
     esito = {"avvisi_decimali": [], "avvisi_arrotondamento": [], "serve_poligono": [], "proprieta_ignorate": [],
-             "membri_estranei": [], "avvisi_paese": [], "avvisi_area": [], "avvisi_posizioni": [],
-             "_poligoni": {}, "_confronti": [0] if confronti is None else confronti, "paese_non_controllato": [], "punti": 0, "poligoni": 0, "ettari_calcolati": 0.0}
+             "membri_estranei": [], "avvisi_paese": [], "avvisi_area": [], "avvisi_posizioni": [], "avvisi_sovrapposizione": [],
+             "_poligoni": {}, "_anelli": [], "_confronti": confronti, "paese_non_controllato": [], "punti": 0, "poligoni": 0, "ettari_calcolati": 0.0}
     try:
         o = leggi(testo)
         if not isinstance(o, dict) or not isinstance(o.get("type"), str):
@@ -545,9 +554,10 @@ def controlla(testo, bovini=False, paese=None, confronti=None):
                 if altro := confini.scambiate(esito["_posizioni"]):
                     esito["avvisi_paese"].append(f"{dove}: la prima posizione è lontana da ogni paese" + SCAMBIATE.format(altro))
         _riquadro(o, "$", tutte, esito)
+        esito["avvisi_sovrapposizione"] = sovrapposizioni.cerca(esito["_anelli"], confronti[1])
     except Rifiuto as e:
         return {"esito": "rifiutato", "motivo": str(e)}
-    del esito["_posizioni"], esito["_poligoni"], esito["_confronti"]
+    del esito["_posizioni"], esito["_poligoni"], esito["_anelli"], esito["_confronti"]
     esito["ettari_calcolati"] = round(esito["ettari_calcolati"], 4)
     esito["esito"] = "non conforme" if esito["serve_poligono"] else "conforme"
     esito["avvertenza"] = AVVERTENZA

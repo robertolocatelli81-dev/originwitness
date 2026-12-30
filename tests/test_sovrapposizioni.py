@@ -1,0 +1,197 @@
+"""Test di originwitness/bilancio/sovrapposizioni.py. L'area comune attesa la calcola qui sotto un altro metodo, in frazioni
+esatte: strisce verticali fra tutti i vertici e tutti gli incroci, e in ogni striscia chi sta dentro a tutti e due."""
+# Dati di prova inventati: gli appezzamenti non sono di nessuno.
+import json, math, os, random, sys, time, unittest
+from fractions import Fraction
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from originwitness.bilancio import geo as G, sovrapposizioni as S  # noqa: E402
+
+
+def raccolta(*anelli):
+    """Un file con un appezzamento per anello, coordinate in milionesimi di grado (o testo già scritto)."""
+    def n(v):
+        return v if isinstance(v, str) else f"{'-' if v < 0 else ''}{abs(v) // 10**6}.{abs(v) % 10**6:06d}"
+    fs = ['{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[%s]]}}'
+          % ",".join(f"[{n(x)},{n(y)}]" for x, y in a) for a in anelli]
+    return '{"type":"FeatureCollection","features":[%s]}' % ",".join(fs)
+
+
+def rett(x, y, dx=10_000, dy=10_000):
+    return [(x, y), (x + dx, y), (x + dx, y + dy), (x, y + dy), (x, y)]
+
+
+def avvisi(*anelli):
+    r = G.controlla(raccolta(*anelli))
+    assert r["esito"] == "conforme", r
+    return r["avvisi_sovrapposizione"]
+
+
+def ettari(avviso):
+    return float(avviso.split(" per ")[1].split(" ha")[0])
+
+
+def gradi(anello):
+    return [(x / 1e6, y / 1e6) for x, y in anello]
+
+
+def stella(rnd, cx, cy, r, n):
+    a = []
+    for k in range(n):
+        t, q = 2 * math.pi * k / n, r * (0.4 + 0.6 * rnd.random())
+        a.append((cx + round(q * math.cos(t)), cy + round(q * math.sin(t))))
+    if rnd.random() < 0.5:
+        a.reverse()
+    return a + a[:1]
+
+
+def area_comune(p, q):
+    """L'altro metodo. p, q: [contorno, buco, ...]."""
+    lati = [(a, b, chi) for chi, o in enumerate((p, q)) for an in o for a, b in zip(an, an[1:]) if a[0] != b[0]]
+
+    def alto(lato, x):
+        (x0, y0), (x1, y1), _ = lato
+        return y0 + Fraction((y1 - y0) * (x - x0), x1 - x0)
+    xs = {Fraction(v[0]) for lato in lati for v in lato[:2]}
+    for i, u in enumerate(lati):
+        for v in lati[i + 1:]:
+            m, k = (Fraction(w[1][1] - w[0][1], w[1][0] - w[0][0]) for w in (u, v))
+            if m != k:
+                xs.add((v[0][1] - k * v[0][0] - u[0][1] + m * u[0][0]) / (m - k))
+    xs, tot = sorted(xs), Fraction(0)
+    for a, b in zip(xs, xs[1:]):
+        m, dentro, sotto = (a + b) / 2, [0, 0], None
+        qui = [u for u in lati if min(u[0][0], u[1][0]) <= a and max(u[0][0], u[1][0]) >= b]
+        for y, chi in sorted((alto(u, m), u[2]) for u in qui):
+            if sotto is not None and all(dentro):
+                tot += (y - sotto) * (b - a)
+            dentro[chi] ^= 1
+            sotto = y
+    return tot
+
+
+class Sovrapposizioni(unittest.TestCase):
+    def test_due_rettangoli(self):
+        for lon, lat in ((10_000_000, 45_000_000), (-49_000_000, -22_700_000), (-5_000, -5_000), (100_000_000, 88_000_000)):
+            [a] = avvisi(rett(lon, lat), rett(lon + 6_000, lat + 7_000))
+            self.assertTrue(a.startswith("$.features[0].geometry e $.features[1].geometry: si sovrappongono per "), a)
+            atteso = G.area_ettari(gradi(rett(lon + 6_000, lat + 7_000, 4_000, 3_000)))
+            self.assertAlmostEqual(ettari(a), atteso, delta=0.0001)
+
+    def test_dentro_uguali_e_tre(self):
+        grande, dentro = rett(10_000_000, 45_000_000), rett(10_002_000, 45_002_000, 1_000, 1_000)
+        [a] = avvisi(grande, dentro)
+        self.assertAlmostEqual(ettari(a), G.area_ettari(gradi(dentro)), delta=0.0001)
+        [a] = avvisi(grande, grande)
+        self.assertAlmostEqual(ettari(a), G.area_ettari(gradi(grande)), delta=0.0001)
+        self.assertEqual([x.split(":")[0] for x in avvisi(grande, dentro, rett(10_009_000, 45_009_000), rett(11_000_000, 45_000_000))],
+                         ["$.features[0].geometry e $.features[1].geometry", "$.features[0].geometry e $.features[2].geometry"])
+
+    def test_multipoligono_e_verdetto(self):
+        m = {"type": "MultiPolygon", "coordinates": [[gradi(rett(10_000_000, 45_000_000))], [gradi(rett(10_005_000, 45_000_000))]]}
+        r = G.controlla(json.dumps({"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": m}]}))
+        self.assertEqual((r["esito"], len(r["avvisi_sovrapposizione"])), ("conforme", 1))            # avviso, mai rifiuto
+        self.assertIn("geometry[0] e $.features[0].geometry[1]", r["avvisi_sovrapposizione"][0])
+
+    def test_bordo_comune(self):
+        a = rett(10_000_000, 45_000_000)
+        for b in (rett(10_010_000, 45_000_000), rett(10_010_000, 45_003_000), rett(10_010_000, 45_010_000), rett(10_010_001, 45_000_000)):
+            self.assertEqual(avvisi(a, b), [], b)
+        # confine obliquo: chi ha un vertice in più a metà, troncato, sta un filo di qua o di là
+        for k in range(1, 40):
+            m = (10_000_000 + 7_001 * k // 40, 45_000_000 + 9_973 * k // 40)
+            for sposta in (0, 1):
+                p = [(10_000_000, 45_000_000), (10_007_001, 45_009_973), (10_000_000, 45_009_973), (10_000_000, 45_000_000)]
+                q = [(10_000_000, 45_000_000), (10_007_001, 45_000_000), (10_007_001, 45_009_973), (m[0], m[1] + sposta), (10_000_000, 45_000_000)]
+                self.assertEqual(avvisi(p, q), [], (k, sposta))
+        self.assertEqual(len(avvisi(a, rett(10_009_990, 45_000_000))), 1)                              # controllo: circa 80 cm
+
+    def test_contro_l_altro_metodo(self):
+        rnd, trovate, nulle = random.Random(20261230), 0, 0
+        scala = G.area_ettari(gradi(rett(0, 0, 1_000, 1_000))) / 1e6
+        for _ in range(250):
+            r = rnd.choice((60, 900, 4_000))
+            p = [stella(rnd, 0, 0, r, rnd.randint(3, 14))]
+            cx, cy = rnd.randint(-2 * r, 2 * r), rnd.randint(-2 * r, 2 * r)
+            q = [stella(rnd, cx, cy, r, rnd.randint(3, 14))]
+            if rnd.random() < 0.5:                       # col buco: la stessa forma, più piccola
+                q.append([(cx + (x - cx) // 3, cy + (y - cy) // 3) for x, y in q[0]])
+            atteso = area_comune(p, q)
+            piano = S._piano(S._tratti(S._lati(p), S._lati(q), [0]))
+            self.assertLess(abs(piano - atteso), 1.01, (p, q))
+            detto = S.cerca([("p", p), ("q", q)], [0])
+            if detto:
+                trovate += 1
+                self.assertAlmostEqual(ettari(detto[0]), float(atteso) * scala, delta=0.0001 + 1e-5 * float(atteso) * scala)
+            else:
+                nulle += 1
+                self.assertLessEqual(atteso, max(S.MINIMO_PIANO + 2, 8 * r + 2, 0.0001 / scala + 2), (p, q))
+            self.assertEqual(S.cerca([("p", q), ("q", p)], [0]), detto)                                # l'ordine non conta
+        self.assertGreater(min(trovate, nulle), 40)
+
+    def test_buco(self):
+        fuori, buco = rett(0, 0, 9_000, 9_000), rett(3_000, 3_000, 3_000, 3_000)
+        for b in (buco, buco[::-1]):                     # il verso del buco non conta
+            self.assertEqual(S.cerca([("a", [fuori, b]), ("b", [buco])], [0]), [])
+            [a] = S.cerca([("a", [fuori, b]), ("b", [rett(3_000, 3_000, 4_000, 3_000)])], [0])
+            self.assertAlmostEqual(ettari(a), G.area_ettari(gradi(rett(6_000, 3_000, 1_000, 3_000))), delta=0.0001)
+        # a cavallo dell'antimeridiano, buco scritto da una parte sola
+        giro = [((x + 179_995_000 + 180_000_000) % 360_000_000 - 180_000_000, y) for x, y in fuori]
+        est = [(x + 179_996_000 - 360_000_000, y) for x, y in rett(5_000, 4_000, 1_000, 1_000)]
+        self.assertEqual(S.cerca([("a", [giro, est]), ("b", [est])], [0]), [])
+        self.assertEqual(len(S.cerca([("a", [giro]), ("b", [est])], [0])), 1)
+
+    def test_antimeridiano(self):
+        a_cavallo = [(179_995_000, 0), (-179_995_000, 0), (-179_995_000, 10_000), (179_995_000, 10_000), (179_995_000, 0)]
+        est, ovest = rett(179_990_000, 0), rett(-180_000_000, 0)
+        self.assertEqual(avvisi(est, ovest), [])                                                       # diviso bene: un bordo
+        for altro, dx in ((est, 5_000), (ovest, 5_000), (rett(-179_998_000, 0, 1_000), 1_000), (a_cavallo, 10_000)):
+            for coppia in ((a_cavallo, altro), (altro, a_cavallo)):
+                [a] = avvisi(*coppia)
+                self.assertAlmostEqual(ettari(a), G.area_ettari(gradi(rett(0, 0, dx))), delta=0.0001)
+        self.assertEqual(avvisi(a_cavallo, rett(0, 0)), [])                                            # il giro lungo no
+        largo = [(x, y) for y, xs in ((80_000_000, (-170, -50, 70, 175)), (81_000_000, (175, 70, -50, -170))) for x in (k * 10**6 for k in xs)]
+        [a] = avvisi(largo + largo[:1], rett(0, 80_500_000))                                           # 345°, ma nessun lato oltre 180°
+        self.assertAlmostEqual(ettari(a), G.area_ettari(gradi(rett(0, 80_500_000))), delta=0.001)
+        intorno = [(-170_000_000, 80_000_000), (-50_000_000, 80_000_000), (70_000_000, 80_000_000), (175_000_000, 81_000_000),
+                   (-170_000_000, 80_000_000)]
+        [a] = avvisi(intorno, rett(0, 80_500_000))
+        self.assertIn("$.features[0].geometry: letto attraverso l'antimeridiano", a)
+
+    def test_numeri_estremi(self):
+        mondo = [(-90_000_000, -90_000_000), (89_000_000, -90_000_000), (89_000_000, 90_000_000), (-90_000_000, 90_000_000), (-90_000_000, -90_000_000)]
+        [a] = avvisi(mondo, rett(0, 0))
+        self.assertAlmostEqual(ettari(a), G.area_ettari(gradi(rett(0, 0))), delta=0.001)
+        lungo = [("10." + "0" * 29 + "1", "45.0"), ("10.01", "45.0"), ("1001e-2", "45.01"), ("10." + "0" * 29 + "1", "45.01"), ("10." + "0" * 29 + "1", "45.0")]
+        self.assertEqual(len(avvisi(lungo, rett(10_000_000, 45_000_000))), 1)
+        self.assertEqual(avvisi([(0, 0), (1, 0), (0, 1), (0, 0)], [(0, 0), (1, 0), (1, 1), (0, 0)]), [])      # sotto 1 m²
+
+    def test_tetti(self):
+        q = rett(0, 0)
+        detto = S.cerca([(str(k), [q]) for k in range(60)], [0])
+        self.assertEqual(len(detto), S.MAX_COPPIE + 1)                                                 # 1770 coppie
+        self.assertIn(f"non completa (oltre {S.MAX_COPPIE} coppie)", detto[-1])
+        self.assertEqual(len(S.cerca([(str(k), [q]) for k in range(45)], [0])), 990)                   # sotto il tetto, tutte
+        prima = time.process_time()
+        for ostile in ([("a", [[((k % 2) * 10**7, k * 10) for k in range(4_000)]]), ("b", [[((k % 2) * 10**7, k * 10 + 5) for k in range(4_000)]])],
+                       [(str(k), [rett(k, k * 20, 10**8, 10)]) for k in range(20_000)]):
+            lavoro = [0]
+            detto = S.cerca(ostile, lavoro)
+            self.assertIn("non completa (oltre", detto[-1])
+            self.assertLess(lavoro[0], S.MAX_LAVORO + 20_000)                                          # si ferma al tetto
+        self.assertLess(time.process_time() - prima, 120)
+
+    def test_un_conto_solo_per_piu_file(self):
+        conto, f = [0], raccolta(rett(0, 0), rett(5_000, 0))
+        G.controlla(f, confronti=conto)
+        uno = conto[1][0]
+        G.controlla(f, confronti=conto)
+        self.assertEqual((uno > 0, conto[1][0]), (True, 2 * uno))
+        conto[1][0] = S.MAX_LAVORO
+        r = G.controlla(f, confronti=conto)
+        self.assertEqual(r["esito"], "conforme")
+        self.assertIn("non completa", r["avvisi_sovrapposizione"][0])
+
+
+if __name__ == "__main__":
+    unittest.main()
