@@ -1,0 +1,574 @@
+{
+ "fonte": "eudr",
+ "atto": "Regolamento (UE) 2023/1115, allegato I, testo consolidato",
+ "celex": "02023R1115-20260918",
+ "eli": "http://data.europa.eu/eli/reg/2023/1115/2026-09-18",
+ "atti_integrati": [
+  "32024R3234",
+  "32025R2650",
+  "32026R2102"
+ ],
+ "sha256_xhtml_en": "1cd2711f41ceabc1fd716ba8447c47f5d4aa51d19fe86846c1c275f6622cb1c6",
+ "letto_il": "2026-12-29",
+ "nota": "testo consolidato: strumento di documentazione senza effetto giuridico; fa fede la GU. «ex»: solo la parte della voce descritta dall'allegato; «dal»: data da cui la voce si applica",
+ "voci": [
+  {
+   "materia": "bovini",
+   "codice": "0102",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "bovini",
+   "codice": "0201",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "bovini",
+   "codice": "0202",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "bovini",
+   "codice": "020610",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "bovini",
+   "codice": "02062100",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "bovini",
+   "codice": "020622",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "bovini",
+   "codice": "020629",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "bovini",
+   "codice": "160250",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "cacao",
+   "codice": "1801",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "cacao",
+   "codice": "1802",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "cacao",
+   "codice": "1803",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "cacao",
+   "codice": "1804",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "cacao",
+   "codice": "1805",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "cacao",
+   "codice": "1806",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "caffe",
+   "codice": "0901",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "caffe",
+   "codice": "21011100",
+   "ex": false,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "12071000",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "1511",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "151321",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "151329",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "151620",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "151800",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "152000",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "23066000",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "290516",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "29051700",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "29051900",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "290545",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "291539",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "291570",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "291590",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "291615",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "29161910",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "292119",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "29239000",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "29241900",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "34011100",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "340120",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "38231100",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "38231200",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "382319",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "38237000",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "palma",
+   "codice": "382499",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "palma",
+   "codice": "390729",
+   "ex": true,
+   "dal": "2027-12-30"
+  },
+  {
+   "materia": "gomma",
+   "codice": "4001",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "4005",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "4006",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "4007",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "4008",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "4011",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "40129030",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "4013",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "4015",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "gomma",
+   "codice": "4017",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "soia",
+   "codice": "12019000",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "soia",
+   "codice": "120810",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "soia",
+   "codice": "1507",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "soia",
+   "codice": "2304",
+   "ex": false,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4401",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4402",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4403",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4404",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4405",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4406",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4407",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4408",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4409",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4410",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4411",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4412",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4413",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4414",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4415",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4416",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4417",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4418",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4419",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4420",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "4421",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "47",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "48",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "94013100",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "94014100",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "94016100",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "94016900",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "94018000",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "94019190",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "940330",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "940340",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "940350",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "940360",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "940391",
+   "ex": true,
+   "dal": null
+  },
+  {
+   "materia": "legno",
+   "codice": "94061000",
+   "ex": true,
+   "dal": null
+  }
+ ]
+}

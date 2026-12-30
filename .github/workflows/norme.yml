@@ -1,0 +1,41 @@
+name: norme
+# Ogni settimana: rilegge le 44 fonti di norme/fonti.json e le confronta con norme/stato.json. Uscita 1 (job rosso) =
+# una fonte è cambiata, la differenza è nel log: va riletta e poi accettata (sorveglia.py accetta) con un commit.
+# Uscita 2 = una fonte non si legge: mai «nessun cambiamento». Uscita 3 = tutte e due. I due motivi sono due passi con
+# due nomi: con una fonte ferma da settimane il rosso «fonte non raggiungibile» non copre il rosso «norma cambiata».
+# Sola lettura, nessun segreto.
+on:
+  schedule:
+    - cron: "23 5 * * 1"     # lunedì 05:23 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sorveglia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: confronto delle fonti vive con lo stato accettato
+        id: confronto
+        shell: bash
+        run: |
+          rc=0
+          python norme/sorveglia.py check || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          case "$rc" in 0|1|2|3) ;; *) exit "$rc" ;; esac
+      - name: norma cambiata
+        if: steps.confronto.outputs.rc == '1' || steps.confronto.outputs.rc == '3'
+        run: |
+          echo "::error::una fonte seguita è cambiata: rileggerla, poi sorveglia.py accetta (differenza nel passo precedente)"
+          exit 1
+      - name: fonte non raggiungibile
+        if: always() && (steps.confronto.outputs.rc == '2' || steps.confronto.outputs.rc == '3')
+        run: |
+          echo "::error::una fonte non si è letta o il registro è errato: non vale «nessun cambiamento» (elenco nel passo del confronto)"
+          exit 1

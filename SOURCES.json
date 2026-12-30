@@ -1,0 +1,27 @@
+{
+  "format": "omega-sources/1",
+  "sources": [
+    {"id": "gitleaks", "kind": "github-release", "ref": "gitleaks/gitleaks", "pinned": "v8.30.1",
+     "why": "secret scan of every push (ci.yml job gitleaks: version and sha256 of the archive pinned)"},
+    {"id": "lxml", "kind": "pypi", "ref": "lxml", "pinned": "6.2.1",
+     "why": "DDS validation against the EUDR XSD (ci.yml, newest cells; 6.1.1 is the declared minimum)"},
+    {"id": "cryptography", "kind": "pypi", "ref": "cryptography", "pinned": "51.0.1",
+     "why": "Ed25519 signatures of the VC 2.0 credentials (ci.yml, newest cell; 50.0.0 is the declared minimum)"},
+    {"id": "pyld", "kind": "pypi", "ref": "PyLD", "pinned": "3.3.0",
+     "why": "JSON-LD / RDF canonicalization of the VC 2.0 credentials (ci.yml)"},
+    {"id": "slh-dsa", "kind": "pypi", "ref": "SLH-DSA", "pinned": "0.2.5",
+     "why": "the SLH-DSA post-quantum proof (ci.yml, extra pq)"},
+    {"id": "ruff", "kind": "pypi", "ref": "ruff", "pinned": "0.17.8", "why": "static check of every push (ci.yml job static)"},
+    {"id": "w3c-pq-editors-draft", "kind": "github-commit", "ref": "w3c/vc-di-quantum-resistant@main:testVectors",
+     "pinned": "c59fcb16a59b43324b035b41af628c76cc222ced",
+     "why": "last change of the draft's test vectors (14/12/2026: only new files, for suites not implemented here); norme/fonti.json reads ours at 464de00"},
+    {"id": "w3c-pq-editors-draft-text", "kind": "github-commit", "ref": "w3c/vc-di-quantum-resistant@main:index.html",
+     "pinned": "7024c66ebe50b07970b192f591174933a351ad0c",
+     "why": "the editors' draft text read for vc/firma.py (28/12/2026): a new rule shows up here before the TR"},
+    {"id": "omega-nucleo-comune", "kind": "github-release", "ref": "robertolocatelli81-dev/omega-nucleo-comune",
+     "pinned": "v0.11.0", "why": "the copy in originwitness/base/_nucleo (ci.yml checks it is v0.11.0 unmodified)"},
+    {"id": "omega-nucleo-fonti", "kind": "github-commit", "ref": "robertolocatelli81-dev/omega-nucleo-comune@main:fonti.py",
+     "pinned": "54c9b0f1bf1ed5dd932e18fae29867f317f7cdbc",
+     "why": "this check itself (.github/workflows/sources-drift.yml checks out fonti.py at this commit)"}
+  ]
+}

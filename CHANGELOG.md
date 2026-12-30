@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.2.0 (2026-12-30)
+
+First public release. Earlier versions were never published.
+
+- EUDR: checks of a geolocation file, due diligence statement (`dds`) and simplified declaration (`sd`) valid on the
+  official V4 schemas, Annex I and country risk, forest cover in 2020 from the JRC map, retention record, GS1
+  RegulatoryNotification.
+- Italy: anti-mafia white lists of the prefectures kept with a receipt and time stamps (a person reads them and
+  records what they saw: this version does not read them), equivalence of a registration, legality protocols, ANAC public
+  procurement data (OCDS).
+- A hash-chained supplier register, and one dossier for each supplier that says, for every statement,
+  what has a retention record, what a person declared, and what has no document.
+- W3C Verifiable Credentials 2.0 with Ed25519 and, beside it, a post-quantum proof (ML-DSA-44, ML-DSA-65 or
+  SLH-DSA-128s). RFC 3161 and OpenTimestamps time-stamps.
+- The legal and technical sources behind the rules are read again every week, and a change turns a job red.
+
+The limits are in the README.

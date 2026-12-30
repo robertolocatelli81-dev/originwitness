@@ -1,0 +1,52 @@
+# Which licence covers which file (REUSE 3.3, https://reuse.software). Later entries win over earlier ones.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Roberto Locatelli"
+SPDX-License-Identifier = "Apache-2.0"
+
+# our own specifications and data
+[[annotations]]
+path = [
+    "originwitness/**.md",
+    "norme/**.md",
+    "conformita/**.md",
+    "docs/**",
+    "originwitness/vc/contesti/originwitness-v0.1.jsonld",
+    "originwitness/ai/catalogo.json",
+    "originwitness/legalita/protocolli.json",
+    "originwitness/base/rischio_paesi.json",
+    "originwitness/base/allegato1_eudr.json",
+    "norme/fonti.json",
+    "norme/stato.json",
+    "norme/registro.jsonl",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Roberto Locatelli"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "originwitness/base/paesi_iso3166.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2016 Dr. Tobias Quathamer", "2026 Roberto Locatelli (selection of the alpha-2 codes)"]
+SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+[[annotations]]
+path = "originwitness/base/confini_paesi.json"
+precedence = "override"
+SPDX-FileCopyrightText = "NONE (Natural Earth, public domain)"
+SPDX-License-Identifier = "LicenseRef-Natural-Earth-public-domain"
+
+[[annotations]]
+path = ["originwitness/vc/contesti/w*", "tests/contesto_citizenship_v4rc1.jsonld"]
+precedence = "override"
+SPDX-FileCopyrightText = "World Wide Web Consortium"
+SPDX-License-Identifier = "LicenseRef-W3C-software-and-document-2023"
+
+[[annotations]]
+path = "tests/test_vc.py"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Roberto Locatelli", "2025 World Wide Web Consortium"]
+SPDX-License-Identifier = "Apache-2.0 AND LicenseRef-W3C-software-and-document-2023"

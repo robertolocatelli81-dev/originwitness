@@ -1,0 +1,185 @@
+{
+ "che_cosa": "Marche RFC 3161 inventate, di una TSA inventata, fatte il 29/12/2026 con chiavi tenute solo in memoria: nessun dato di terzi. Tutte sull'impronta SHA-256 di «dati»; ora 29/12/2026 12:00 UTC. I byte sono in marche_costruite.der, uno dopo l'altro in DER: il certificato di fiducia, un certificato estraneo (l'ancora del caso «0 ancora estranea»), poi un token per ogni caso, nello stesso ordine.",
+ "casi": [
+  {
+   "nome": "buona",
+   "firmatario": "emittente e numero",
+   "valida": true
+  },
+  {
+   "nome": "0 impronta",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "0 firma",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "0 ancora estranea",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "buona, catena nominata",
+   "firmatario": "emittente e numero",
+   "valida": true
+  },
+  {
+   "nome": "buona, estensione non critica",
+   "firmatario": "emittente e numero",
+   "valida": true
+  },
+  {
+   "nome": "N1 v2 estraneo",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N1 v2 estraneo, nel token",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N1 v1 estraneo",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N1 v2 catena+estraneo",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N2 senza secondi",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N2 +0100",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N2 frazione .50Z",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N2 senza Z",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N3 critica ignota",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N3 critica dopo non critica",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "buona",
+   "firmatario": "identificativo di chiave",
+   "valida": true
+  },
+  {
+   "nome": "0 impronta",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "0 firma",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "0 ancora estranea",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "buona, catena nominata",
+   "firmatario": "identificativo di chiave",
+   "valida": true
+  },
+  {
+   "nome": "buona, estensione non critica",
+   "firmatario": "identificativo di chiave",
+   "valida": true
+  },
+  {
+   "nome": "N1 v2 estraneo",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N1 v2 estraneo, nel token",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N1 v1 estraneo",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N1 v2 catena+estraneo",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N2 senza secondi",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N2 +0100",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N2 frazione .50Z",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N2 senza Z",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N3 critica ignota",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "N3 critica dopo non critica",
+   "firmatario": "identificativo di chiave",
+   "valida": false
+  },
+  {
+   "nome": "buona, ora con i millesimi",
+   "firmatario": "emittente e numero",
+   "valida": true
+  },
+  {
+   "nome": "buona, tutti gli emittenti nominati",
+   "firmatario": "emittente e numero",
+   "valida": true
+  },
+  {
+   "nome": "N1 solo una parte degli emittenti",
+   "firmatario": "emittente e numero",
+   "valida": false
+  },
+  {
+   "nome": "N1 lo stesso, saltato il primo",
+   "firmatario": "emittente e numero",
+   "valida": false
+  }
+ ]
+}

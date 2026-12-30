@@ -1,0 +1,176 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]   # ogni ramo, non solo main
+  pull_request:
+  schedule:
+    - cron: "41 4 * * 2"   # every week too: a new runner image that breaks shows up by itself (a new Python needs a line in the matrix)
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/ci-prova-') }}
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ruff - unused imports and names, undefined names, syntax errors
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ruff" && "$RUNNER_TEMP/ruff/bin/pip" install -q ruff==0.17.8
+          "$RUNNER_TEMP/ruff/bin/ruff" check --no-cache --select F,E9 .
+
+  fonti:
+    # i file di terzi, scaricati una volta sola e controllati con gli sha256 dello stato accettato: le celle li leggono
+    # dalla cache, non trenta volte dagli stessi server. Dove la cache manca (o su un Mac nostro) la cella li scarica da sé
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: fonti
+          key: fonti-${{ hashFiles('norme/stato.json', 'norme/scarica_prove.sh') }}
+          enableCrossOsArchive: true
+      - run: sh norme/scarica_prove.sh
+
+  verify:
+    needs: fonti
+    # Tre sistemi, due processori, ogni Python da 3.10 (3.9 è fuori supporto dall'ottobre 2025 e PyLD vuole 3.10) al più
+    # nuovo, con e senza le dipendenze facoltative: lxml (validazione XSD della DDS e della SD),
+    # cryptography, PyLD e SLH-DSA (credenziali VC 2.0).
+    # La cella con tutto si chiama «lxml» per non cambiare i nomi dei controlli. Su 3.10 le versioni MINIME ammesse delle
+    # dipendenze, altrove le ultime. Passi in bash (Git Bash su Windows).
+    name: verify (${{ matrix.os }}, python ${{ matrix.python }}, ${{ matrix.extra }})
+    runs-on: ${{ matrix.os == 'ubuntu' && 'ubuntu-latest' || matrix.os }}   # macOS: il job verify-macos qui sotto
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu, windows-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        extra: [solo-stdlib, lxml]
+        include:   # ARM: il Python più vecchio pubblicato per ognuno e il più nuovo
+          - {os: ubuntu-24.04-arm, python: "3.10", extra: lxml}
+          - {os: ubuntu-24.04-arm, python: "3.15", extra: lxml}
+          - {os: ubuntu-24.04-arm, python: "3.15", extra: solo-stdlib}
+          - {os: windows-11-arm, python: "3.11", extra: lxml}
+          - {os: windows-11-arm, python: "3.15", extra: lxml}
+          - {os: windows-11-arm, python: "3.15", extra: solo-stdlib}
+    defaults:
+      run:
+        shell: bash
+    steps: &passi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: il checkout è identico al byte (.gitattributes -text, Windows compreso)
+        run: |
+          git ls-files --eol | awk '$2 != "w/lf" && $2 != "w/none" && $2 != "w/-text" {print; bad=1} END {exit bad}'
+          ! git ls-files -z | xargs -0 grep -lI $'\r' --
+      - name: interprete
+        run: python -c "import sys, platform; print(sys.version, platform.platform())"
+      - name: la copia di omega-nucleo-comune è quella del tag firmato v0.11.0, senza modifiche
+        run: |
+          git clone -q --depth 1 --branch v0.11.0 https://github.com/robertolocatelli81-dev/omega-nucleo-comune.git "$RUNNER_TEMP/nucleo"
+          test "$(git -C "$RUNNER_TEMP/nucleo" rev-parse HEAD)" = 22a86adf84eef32e36aa0783f6d9dd6cd6a0a8ae
+          python "$RUNNER_TEMP/nucleo/nucleo_sync.py" check .
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.extra == 'lxml'
+        with:
+          path: fonti
+          key: fonti-${{ hashFiles('norme/stato.json', 'norme/scarica_prove.sh') }}
+          enableCrossOsArchive: true
+      - name: lxml e cryptography (solo nella cella lxml) e XSD ufficiali di DDS e SD V4 con le impronte dello stato accettato
+        if: matrix.extra == 'lxml'
+        run: |
+          # su 3.10 i minimi ammessi (lxml 6.1.1, cryptography 50.0.0: le prime senza gli avvisi del 2026),
+          # altrove le ultime (SOURCES.json le sorveglia ogni settimana)
+          if [ "${{ matrix.python }}" = 3.10 ]; then python -m pip install lxml==6.1.1 cryptography==50.0.0; else python -m pip install lxml==6.2.1 cryptography==51.0.1; fi
+          python -m pip install PyLD==3.3.0 SLH-DSA==0.2.5
+          python -c "from originwitness.vc import firma as F; F._ed25519()"
+          python -c "from originwitness.vc import jsonld as J; J._pyld()"
+          sh norme/scarica_prove.sh      # con la cache del job «fonti» non scarica: ne ricontrolla gli sha256
+          for v in XSD_DDS_V4=xsd_dds_v4 XSD_SD_V4=xsd_sd_v4 GS1_SCHEMA=gs1_eudr_schema.json PQ_VETTORI=pq; do
+            echo "ORIGINWITNESS_${v%%=*}=$GITHUB_WORKSPACE/fonti/${v#*=}" >> "$GITHUB_ENV"
+          done
+      - name: test
+        run: |
+          set -o pipefail
+          for t in tests/test_*.py; do
+            echo "== $t"
+            python "$t" -v 2>&1 | tee "$RUNNER_TEMP/out.txt"
+            # nella cella lxml non si salta niente; senza si saltano i test sull'XSD
+            # e i test delle credenziali VC (che provano a parte il rifiuto con il motivo senza le dipendenze)
+            if [ "${{ matrix.extra }}" = lxml ] && grep -q "skipped" "$RUNNER_TEMP/out.txt"; then
+              echo "un test saltato nella cella lxml"; exit 1
+            fi
+          done
+      - name: sorveglianza delle norme senza rete (test) e verifica del registro delle norme
+        run: python norme/sorveglia.py verifica
+
+  verify-macos:
+    # cinque insieme: un account ha cinque macOS per volta (docs.github.com/en/actions/reference/limits); a parte, così il
+    # limite non trattiene Linux e Windows. Il nome dei controlli resta «verify (…)»
+    needs: fonti
+    name: verify (${{ matrix.os }}, python ${{ matrix.python }}, ${{ matrix.extra }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        # Solo il Python più vecchio e il più nuovo: i Mac di GitHub sono pochi e le prove venivano annullate senza partire
+        # (29/12/2026). Tutte le versioni, con e senza le dipendenze facoltative, girano su un Mac arm64 nostro prima di ogni
+        # uscita, con l'esito scritto nel README; Linux e Windows restano completi qui sopra.
+        include:
+          - {os: macos-latest, python: "3.10", extra: lxml}
+          - {os: macos-latest, python: "3.15", extra: lxml}
+          # Mac Intel: senza lxml, cryptography 51 non pubblica più file per macOS x86_64
+          - {os: macos-15-intel, python: "3.10", extra: solo-stdlib}
+          - {os: macos-26-intel, python: "3.15", extra: solo-stdlib}
+    defaults:
+      run:
+        shell: bash
+    steps: *passi
+
+  gitleaks:
+    name: gitleaks (release fissata, regole predefinite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      # sha256 dell'archivio linux_x64 di questa versione, letta il 2/12/2026 in due sedi (digest dell'asset nell'API di
+      # GitHub e file dei checksum della release): fissata qui, perché una somma scaricata accanto al file la cambia
+      # chi cambia il file
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: scarica gitleaks e controlla la somma fissata qui sopra
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -sSfL --retry 5 --retry-delay 15 -o gitleaks.tar.gz "${base}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks version
+      - name: storia git
+        run: ./gitleaks git --redact --verbose --exit-code 1 .
+      - name: albero di lavoro
+        run: ./gitleaks dir --redact --verbose --exit-code 1 .

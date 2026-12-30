@@ -1,0 +1,15 @@
+# Self-updating (the author's rule of 2026-12-12): every week Dependabot proposes, as pull requests that the CI
+# tests, the new versions of the pinned GitHub Actions. It also reads the optional dependencies of pyproject.toml:
+# their ">=" ranges already admit a new release, so a pull request comes there only when a range has to change.
+# Nothing is merged by itself. The exact versions installed by ci.yml (pip install X==Y) are not read by
+# Dependabot: SOURCES.json and sources-drift.yml watch them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly

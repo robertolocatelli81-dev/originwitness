@@ -1,0 +1,88 @@
+[
+ {
+  "formato": "originwitness-protocollo-legalita/0.1",
+  "titolo": "Protocollo di legalità per la prevenzione dei tentativi di infiltrazione della criminalità organizzata negli appalti pubblici e concessioni per la messa in sicurezza e la ricostruzione dei territori alluvionati (DL 61/2023)",
+  "enti_firmatari": [
+   "Struttura di supporto al Commissario straordinario alla ricostruzione nel territorio delle regioni Emilia-Romagna, Toscana e Marche",
+   "Regione Emilia-Romagna",
+   "Regione Toscana",
+   "Regione Marche",
+   "Prefettura di Bologna",
+   "Prefettura di Ferrara",
+   "Prefettura di Forlì-Cesena",
+   "Prefettura di Modena",
+   "Prefettura di Ravenna",
+   "Prefettura di Reggio-Emilia",
+   "Prefettura di Rimini",
+   "Prefettura di Firenze",
+   "Prefettura di Pesaro-Urbino"
+  ],
+  "data": "2024-04-19",
+  "tipo_data": "protocollo_ingresso",
+  "ambito": "appalti pubblici e concessioni per la ricostruzione dopo le alluvioni del 2023 in Emilia-Romagna, Toscana e Marche",
+  "soglie": [
+   {
+    "contratti": "lavori",
+    "importo_eur": "250000.00",
+    "confronto": ">="
+   },
+   {
+    "contratti": "forniture_servizi",
+    "importo_eur": "50000.00",
+    "confronto": ">="
+   },
+   {
+    "contratti": "subcontratti",
+    "importo_eur": "50000.00",
+    "confronto": ">="
+   }
+  ],
+  "clausola_esclusione_risoluzione": true,
+  "fonte": {
+   "url": "https://prefettura.interno.gov.it/sites/default/files/42/2024-04/accordoprotocollolegalitaprefetture20240329-signed.pdf",
+   "sha256": "3a56a250011cf8ec4075f4c0c1aa04a55312e7505728b1ca13f81513b331a3cb",
+   "letto_il": "2026-12-02T05:22:33Z"
+  }
+ },
+ {
+  "formato": "originwitness-protocollo-legalita/0.1",
+  "titolo": "Protocollo di legalità per la realizzazione degli interventi nella città di Roma per il Giubileo 2025",
+  "enti_firmatari": [
+   "Prefettura di Roma",
+   "Commissario straordinario di Governo per il Giubileo della Chiesa cattolica 2025",
+   "Società Giubileo 2025",
+   "Ispettorato Territoriale del Lavoro",
+   "Fillea CGIL Roma e Lazio",
+   "Filca CISL Roma",
+   "Feneal UIL Roma e Lazio"
+  ],
+  "data": null,
+  "tipo_data": null,
+  "ambito": "interventi, beni e servizi per il Giubileo 2025 nel territorio di Roma Capitale",
+  "soglie": [],
+  "clausola_esclusione_risoluzione": true,
+  "fonte": {
+   "url": "https://commissari.gov.it/media/qebdflzx/protocollo_di_-legalita.pdf",
+   "sha256": "a1835da5be48b1cfe60e8b585ee679d547adaead7379f119c6220e3de4ceed02",
+   "letto_il": "2026-12-02T05:22:33Z"
+  }
+ },
+ {
+  "formato": "originwitness-protocollo-legalita/0.1",
+  "titolo": "Protocollo quadro nazionale tra Ministero dell'Interno e Acea S.p.A. contro le infiltrazioni della criminalità organizzata e per la tutela della legalità",
+  "enti_firmatari": [
+   "Ministero dell'Interno",
+   "Acea S.p.A."
+  ],
+  "data": null,
+  "tipo_data": null,
+  "ambito": "attività del Gruppo Acea, anche quale soggetto attuatore del PNRR",
+  "soglie": [],
+  "clausola_esclusione_risoluzione": null,
+  "fonte": {
+   "url": "https://www.acea.it/content/dam/acea-corporate/pdf/it/fornitori/normative/protocollo-quadro-nazionale-acea-ministero-interno.pdf",
+   "sha256": "c4fc7e1d4f4f6880ed557efb8f73add192c38227f8616ffd173e5a949d8e8665",
+   "letto_il": "2026-12-02T05:22:33Z"
+  }
+ }
+]

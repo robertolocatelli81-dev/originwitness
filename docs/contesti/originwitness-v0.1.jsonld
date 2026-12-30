@@ -1,0 +1,36 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "WhiteListReceiptCredential": "https://robertolocatelli81-dev.github.io/originwitness/vocab#WhiteListReceiptCredential",
+    "SupplierDossierCredential": "https://robertolocatelli81-dev.github.io/originwitness/vocab#SupplierDossierCredential",
+    "RetentionRecordCredential": "https://robertolocatelli81-dev.github.io/originwitness/vocab#RetentionRecordCredential",
+    "WhiteListReceipt": "https://robertolocatelli81-dev.github.io/originwitness/vocab#WhiteListReceipt",
+    "SupplierDossier": "https://robertolocatelli81-dev.github.io/originwitness/vocab#SupplierDossier",
+    "RetentionRecord": "https://robertolocatelli81-dev.github.io/originwitness/vocab#RetentionRecord",
+    "AntimafiaEquivalenceCredential": "https://robertolocatelli81-dev.github.io/originwitness/vocab#AntimafiaEquivalenceCredential",
+    "LegalityProtocolCredential": "https://robertolocatelli81-dev.github.io/originwitness/vocab#LegalityProtocolCredential",
+    "AntimafiaEquivalence": "https://robertolocatelli81-dev.github.io/originwitness/vocab#AntimafiaEquivalence",
+    "LegalityProtocol": "https://robertolocatelli81-dev.github.io/originwitness/vocab#LegalityProtocol",
+    "ProcurementLinkCredential": "https://robertolocatelli81-dev.github.io/originwitness/vocab#ProcurementLinkCredential",
+    "ProcurementLink": "https://robertolocatelli81-dev.github.io/originwitness/vocab#ProcurementLink",
+    "formato": "https://robertolocatelli81-dev.github.io/originwitness/vocab#formato",
+    "documento": {
+      "@id": "https://robertolocatelli81-dev.github.io/originwitness/vocab#documento",
+      "@type": "@json"
+    },
+    "impronta": "https://robertolocatelli81-dev.github.io/originwitness/vocab#impronta",
+    "esito": "https://robertolocatelli81-dev.github.io/originwitness/vocab#esito",
+    "impresa": {
+      "@id": "https://robertolocatelli81-dev.github.io/originwitness/vocab#impresa",
+      "@type": "@json"
+    },
+    "validoAl": "https://robertolocatelli81-dev.github.io/originwitness/vocab#validoAl",
+    "perTipo": {
+      "@id": "https://robertolocatelli81-dev.github.io/originwitness/vocab#perTipo",
+      "@type": "@json"
+    },
+    "conservaFinoAl": "https://robertolocatelli81-dev.github.io/originwitness/vocab#conservaFinoAl",
+    "validoFino": "https://robertolocatelli81-dev.github.io/originwitness/vocab#validoFino"
+  }
+}

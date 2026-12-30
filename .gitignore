@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+norme/stato.json.tmp
+fonti/
+fonti.parziale/
+originwitness/ai/proposte/
+# impostazioni locali degli strumenti di sviluppo: i permessi salvati possono contenere segreti
+.claude/settings.local.json*

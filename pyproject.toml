@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "originwitness"
+version = "0.2.0"
+description = "Offline-verifiable supply-chain evidence: EUDR due diligence, Italian anti-mafia white lists, legality protocols, public procurement links, W3C Verifiable Credentials 2.0"
+# code: Apache-2.0; our specifications and data: CC-BY-4.0; the rest is data of others (REUSE.toml, file by file)
+license = "Apache-2.0 AND CC-BY-4.0 AND LGPL-2.1-or-later AND LicenseRef-Natural-Earth-public-domain AND LicenseRef-W3C-software-and-document-2023"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*", "REUSE.toml"]
+requires-python = ">=3.10"
+authors = [{name = "Roberto Locatelli"}]
+readme = "README.md"
+# the core runs on the standard library alone; each optional group adds one capability
+dependencies = []
+
+[project.optional-dependencies]
+vc = ["cryptography>=50.0.0", "PyLD>=3.3.0"]   # VC 2.0 signatures (Ed25519, ML-DSA) and JSON-LD / RDF canonicalization
+xsd = ["lxml>=6.1.1"]                          # DDS and SD validation against the official EUDR XSD
+pq = ["cryptography>=50.0.0", "PyLD>=3.3.0", "SLH-DSA>=0.2.5"]   # adds SLH-DSA proofs (that package is LGPL-3.0-or-later)
+ai = ["anthropic"]                             # ai.proponi only: proposals, never evidence
+all = ["cryptography>=50.0.0", "PyLD>=3.3.0", "SLH-DSA>=0.2.5", "lxml>=6.1.1"]
+
+[project.urls]
+Homepage = "https://github.com/robertolocatelli81-dev/originwitness"
+
+[tool.setuptools.packages.find]
+include = ["originwitness*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.jsonld", "*.md", "LICENSE", "NOTICE"]

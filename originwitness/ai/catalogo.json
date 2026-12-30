@@ -1,0 +1,53 @@
+{
+ "formato": "originwitness-catalogo-esiti/0.1",
+ "voci": {
+  "white_list.iscritta_dichiarata": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Una persona ha letto l'elenco degli iscritti alla data indicata e dichiara che la partita IVA vi compare.",
+   "en": "A person read the list of registered businesses on the stated date and declares that the VAT number is in it."}},
+  "white_list.richiedente_dichiarata": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Una persona ha letto l'elenco di chi ha chiesto l'iscrizione e dichiara che la partita IVA vi compare: la domanda non è ancora un'iscrizione.",
+   "en": "A person read the list of applicants and declares that the VAT number is in it: an application is not yet a registration."}},
+  "white_list.assente_dichiarata": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Una persona ha letto l'elenco e dichiara che la partita IVA non vi compare.",
+   "en": "A person read the list and declares that the VAT number is not in it."}},
+  "white_list.non_verificato": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Nessuna persona ha letto l'elenco, la lettura è troppo vecchia o due letture discordano: nessun esito, va chiesto alla prefettura.",
+   "en": "Nobody has read the list, the reading is too old or two readings disagree: no result; ask the prefecture."}},
+  "per_tipo.positivo_con_scheda": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Nessuna attestazione negativa quel giorno, e ogni attestazione positiva ha allegata una scheda di conservazione valida di questo programma: la scheda la scrive chi la presenta.",
+   "en": "No negative attestation on that day, and every positive one has a valid retention record of this program attached: whoever presents it writes it."}},
+  "per_tipo.positivo_dichiarato": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Nessuna attestazione negativa quel giorno; una persona dichiara l'esito positivo e il file è conservato, ma il programma non lo prova.",
+   "en": "No negative attestation on that day; a person declares the positive outcome and the file is kept, but the program does not prove it."}},
+  "per_tipo.non_documentato": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Una persona ha dichiarato un esito positivo senza allegare il file: non è un esito positivo.",
+   "en": "A person declared a positive outcome with no file attached: it is not a positive outcome."}},
+  "per_tipo.negativo_dichiarato": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Almeno un'attestazione negativa valida quel giorno, con il file allegato.",
+   "en": "At least one negative attestation valid on that day, with its file attached."}},
+  "per_tipo.negativo_non_documentato": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Almeno un'attestazione negativa valida quel giorno, senza il file: resta negativa.",
+   "en": "At least one negative attestation valid on that day, with no file: it stays negative."}},
+  "per_tipo.mancante": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Nessuna attestazione di questo tipo valida quel giorno.",
+   "en": "No attestation of this type valid on that day."}},
+  "PROOF_VERIFICATION_ERROR": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "La firma della credenziale non è valida o non si può verificare.",
+   "en": "The credential's signature is not valid or cannot be verified."}},
+  "DATA_LOSS_DETECTION_ERROR": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "La credenziale contiene un termine non definito nei suoi contesti: un elaboratore JSON-LD lo perderebbe.",
+   "en": "The credential contains a term not defined in its contexts: a JSON-LD processor would drop it."}},
+  "STATUS_RETRIEVAL_ERROR": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "La lista di stato non si è potuta ottenere: lo stato della credenziale non è verificato.",
+   "en": "The status list could not be retrieved: the credential's status is not verified."}},
+  "STATUS_VERIFICATION_ERROR": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "La lista di stato non è valida o non corrisponde allo scopo dichiarato.",
+   "en": "The status list is not valid or does not match the declared purpose."}},
+  "STATUS_LIST_LENGTH_ERROR": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "La lista di stato è troppo corta per proteggere la riservatezza (meno di 131 072 voci).",
+   "en": "The status list is too short to protect privacy (fewer than 131,072 entries)."}},
+  "RANGE_ERROR": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "L'indice della credenziale è fuori dalla lista di stato.",
+   "en": "The credential's index is outside the status list."}}
+ }
+}

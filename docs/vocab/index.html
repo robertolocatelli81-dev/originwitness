@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OriginWitness vocabulary, version 0.1</title>
+</head>
+<body>
+<h1>OriginWitness vocabulary, version 0.1</h1>
+<p>The terms of the JSON-LD context <a href="../contesti/originwitness-v0.1.jsonld">originwitness-v0.1.jsonld</a>, used in the
+verifiable credentials this software issues. The terms of version 0.1 do not change; a new version gets a new context.</p>
+<dl>
+<dt id="WhiteListReceiptCredential"><code>WhiteListReceiptCredential</code> (class)</dt>
+<dd>A credential whose subject is a WhiteListReceipt.</dd>
+<dt id="SupplierDossierCredential"><code>SupplierDossierCredential</code> (class)</dt>
+<dd>A credential whose subject is a SupplierDossier.</dd>
+<dt id="RetentionRecordCredential"><code>RetentionRecordCredential</code> (class)</dt>
+<dd>A credential whose subject is a RetentionRecord.</dd>
+<dt id="AntimafiaEquivalenceCredential"><code>AntimafiaEquivalenceCredential</code> (class)</dt>
+<dd>A credential whose subject is an AntimafiaEquivalence.</dd>
+<dt id="LegalityProtocolCredential"><code>LegalityProtocolCredential</code> (class)</dt>
+<dd>A credential whose subject is a LegalityProtocol.</dd>
+<dt id="ProcurementLinkCredential"><code>ProcurementLinkCredential</code> (class)</dt>
+<dd>A credential whose subject is a ProcurementLink.</dd>
+<dt id="WhiteListReceipt"><code>WhiteListReceipt</code> (class)</dt>
+<dd>The record of one reading of an Italian prefecture's anti-mafia white list: where, when, which file, and what the person who read it declares about a VAT number, if anybody has.</dd>
+<dt id="SupplierDossier"><code>SupplierDossier</code> (class)</dt>
+<dd>What is known about one supplier on one day, with the evidence for each statement.</dd>
+<dt id="RetentionRecord"><code>RetentionRecord</code> (class)</dt>
+<dd>The five-year retention record of an EUDR due diligence statement or simplified declaration.</dd>
+<dt id="AntimafiaEquivalence"><code>AntimafiaEquivalence</code> (class)</dt>
+<dd>The equivalence of a white-list registration to the anti-mafia documentation (Italian Legislative Decree 159/2011 and Law 190/2012).</dd>
+<dt id="LegalityProtocol"><code>LegalityProtocol</code> (class)</dt>
+<dd>The facts of one legality protocol: title, signatories, date, scope, thresholds, source.</dd>
+<dt id="ProcurementLink"><code>ProcurementLink</code> (class)</dt>
+<dd>The link between an Italian tender identifier (CIG) and a contracting process in ANAC's OCDS data.</dd>
+<dt id="formato"><code>formato</code> (property)</dt>
+<dd>Name and version of the format of the source document.</dd>
+<dt id="documento"><code>documento</code> (property)</dt>
+<dd>The source document, whole, as a JSON value.</dd>
+<dt id="impronta"><code>impronta</code> (property)</dt>
+<dd>SHA-256 of the source document: of its canonical JSON (RFC 8785), or of the file for a dossier.</dd>
+<dt id="esito"><code>esito</code> (property)</dt>
+<dd>The outcome of a white-list receipt, or of the equivalence taken from it. A name ending in <code>_dichiarata</code> is what a person who read the list declares, not something the software established; <code>non_stabilito</code>: nobody has read the list yet.</dd>
+<dt id="impresa"><code>impresa</code> (property)</dt>
+<dd>The identifier of the company: its scheme and its value, never a name.</dd>
+<dt id="validoAl"><code>validoAl</code> (property)</dt>
+<dd>The day a dossier speaks about.</dd>
+<dt id="perTipo"><code>perTipo</code> (property)</dt>
+<dd>The outcome for each kind of attestation in a dossier: <code>positivo_con_scheda</code> (a valid retention record of this software is attached; whoever presents it writes it), <code>positivo_dichiarato</code> (declared by a person, with the file kept), <code>non_documentato</code> (declared positive with no file: not a positive outcome), <code>negativo_dichiarato</code>, <code>negativo_non_documentato</code>, or <code>mancante</code> (missing).</dd>
+<dt id="conservaFinoAl"><code>conservaFinoAl</code> (property)</dt>
+<dd>The last day a retention record must be kept.</dd>
+<dt id="validoFino"><code>validoFino</code> (property)</dt>
+<dd>The last day an equivalence is valid.</dd>
+</dl>
+<p>Roberto Locatelli, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</body>
+</html>

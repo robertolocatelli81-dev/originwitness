@@ -1,0 +1,379 @@
+{
+ "antimafia_83bis": {
+  "in_vigore_dal": "15-9-2020",
+  "inizio": "Art. 83-bis (Protocolli di legalità) 1. Il Ministero dell'interno può sottoscrivere protocolli, o altre intese comunque denominate, per la prevenzione e il cont",
+  "sha256_testo": "f364505f8e5516dac10014e28e71284501c630064110a94e421d3af472f4393a"
+ },
+ "au_illegal_logging": {
+  "byte": 538,
+  "sha256": "e39d108899526b7b25b789b1ac461077a5888f717833ea6b4637db8b02a1202f"
+ },
+ "autore_5": {
+  "in_vigore_dal": "18-12-1942",
+  "inizio": "Art. 5 Le disposizioni di questa legge non si applicano ai testi degli atti ufficiali dello stato e delle Amministrazioni pubbliche, sia italiane che straniere.",
+  "sha256_testo": "fecdbe92f886dd4b15e005a42eb255d78d4c7a595f0a33201447c166ec023fdf"
+ },
+ "autore_70": {
+  "in_vigore_dal": "9-2-2008",
+  "inizio": "Art. 70 1. Il riassunto, la citazione o la riproduzione di brani o di parti di opera e la loro comunicazione al pubblico sono liberi se effettuati per uso di cr",
+  "sha256_testo": "ba2721a72fad85eb57220e98fbf8491db94cc318c94b4a6e7738f0aa87530a9f"
+ },
+ "batterie": {
+  "amends": [
+   "32024R1781",
+   "32025R1561",
+   "32026R1738",
+   "32026R1770",
+   "32026R2810",
+   "32026R2835"
+  ],
+  "based_on": [
+   "32025R0606",
+   "32025R2289",
+   "32026R1770",
+   "52025XC00214",
+   "52026DC0470",
+   "52026XC05531"
+  ],
+  "corrects": [
+   "32023R1542R(05) ENG",
+   "32023R1542R(05) ITA",
+   "32023R1542R(11) ENG",
+   "32023R1542R(11) ITA",
+   "32023R1542R(13) ENG",
+   "32023R1542R(13) ITA",
+   "32024R1781R(01) ENG",
+   "32024R1781R(01) ITA",
+   "32024R1781R(02) ENG",
+   "32024R1781R(02) ITA",
+   "32024R1781R(05) ITA",
+   "32026R1738R(01) ITA"
+  ],
+  "proposes_to_amend": [
+   "52025PC0258",
+   "52025PC0501",
+   "52025PC0504",
+   "52025PC0981",
+   "52025PC0982",
+   "52026PC0590",
+   "52026PC1184"
+  ],
+  "repeals": []
+ },
+ "codice_doganale": {
+  "amends": [],
+  "based_on": [
+   "32026R2152"
+  ],
+  "corrects": [],
+  "proposes_to_amend": [
+   "52026PC1184"
+  ],
+  "repeals": []
+ },
+ "contratti_23": {
+  "in_vigore_dal": "31-12-2024",
+  "inizio": "Articolo 23 Banca dati nazionale dei contratti pubblici 1. L'ANAC è titolare in via esclusiva della Banca dati nazionale dei contratti pubblici di cui all' arti",
+  "sha256_testo": "fb8332026a600d9f8e00e1fdab45c8576ff9044a7cd4c3d451fa25e64076ec3e"
+ },
+ "contratti_24": {
+  "in_vigore_dal": "31-12-2024",
+  "inizio": "Articolo 24 Fascicolo virtuale dell'operatore economico 1. Presso la Banca dati nazionale dei contratti pubblici opera il fascicolo virtuale dell'operatore econ",
+  "sha256_testo": "8576a179c972927bbafcbd0f897877a02e839198131b30de224c2d419fdc4cb0"
+ },
+ "csddd": {
+  "amends": [
+   "32025L0794",
+   "32026L0470"
+  ],
+  "based_on": [
+   "52025IP0059",
+   "52025IP0154",
+   "52025IP0258",
+   "52025IP0301",
+   "52026IP0050"
+  ],
+  "corrects": [
+   "32024L1760R(02) ENG",
+   "32024L1760R(02) ITA"
+  ],
+  "proposes_to_amend": [
+   "52025PC0080",
+   "52025PC0081",
+   "52026PC0590"
+  ],
+  "repeals": []
+ },
+ "eo_14412": {
+  "conteggio": 1,
+  "documenti": [
+   "2026-12909"
+  ]
+ },
+ "espr": {
+  "amends": [
+   "32026R2810"
+  ],
+  "based_on": [
+   "32024D2779",
+   "32026R0002",
+   "32026R0296",
+   "32026R1778",
+   "52025DC0187",
+   "52025IP0242",
+   "52025SC0112"
+  ],
+  "corrects": [
+   "32024R1781R(01) ENG",
+   "32024R1781R(01) ITA",
+   "32024R1781R(02) ENG",
+   "32024R1781R(02) ITA",
+   "32024R1781R(05) ITA"
+  ],
+  "proposes_to_amend": [
+   "52025PC0504",
+   "52026PC0590",
+   "52026PC1184"
+  ],
+  "repeals": []
+ },
+ "eudr": {
+  "amends": [
+   "32024R3234",
+   "32025R2650",
+   "32026R2102"
+  ],
+  "based_on": [
+   "32024R3084",
+   "32025R1093",
+   "32026R1565",
+   "32026R2102",
+   "52024IP0209",
+   "52024XC06604",
+   "52024XC06789",
+   "52025IP0119",
+   "52025IP0149",
+   "52025XC04524",
+   "52026DC0191",
+   "52026XC03896"
+  ],
+  "corrects": [],
+  "proposes_to_amend": [
+   "52024PC0452",
+   "52025PC0652",
+   "52026PC0661"
+  ],
+  "repeals": []
+ },
+ "eudr_attuazione": {
+  "amends": [
+   "32026R1565"
+  ],
+  "based_on": [],
+  "corrects": [],
+  "proposes_to_amend": [],
+  "repeals": []
+ },
+ "eudr_guida_2026": {
+  "amends": [],
+  "based_on": [],
+  "corrects": [],
+  "proposes_to_amend": [],
+  "repeals": []
+ },
+ "eudr_paesi": {
+  "amends": [],
+  "based_on": [
+   "52025IP0149"
+  ],
+  "corrects": [],
+  "proposes_to_amend": [],
+  "repeals": []
+ },
+ "gs1_eudr_context": {
+  "byte": 3303,
+  "sha256": "649bb10051c8e5bf0e48a9a9d6635443c5f5b332a639c1bee5b2d03720dc45d1"
+ },
+ "gs1_eudr_schema": {
+  "byte": 13609,
+  "sha256": "ba29345b8fa3d417b9f606632f5abcff9e34a114aac81fdc4175118b2d250cec"
+ },
+ "gs1_eudr_standard": {
+  "byte": 4972973,
+  "sha256": "2256dc2bb0cc34c7cbeb3776b99fa3be8263e1ab5241d5707c568acd4cecc8d2"
+ },
+ "iso3166_1": {
+  "byte": 43284,
+  "sha256": "f01b812b57fba9f31ff621bf33e7c7570a01964dbeb5be2167e94decf538c89f"
+ },
+ "jrc_gfc2020": {
+  "file": [
+   "JRC_GFC2020_V4_COG.tif"
+  ]
+ },
+ "lacey_act": {
+  "conteggio": 112,
+  "documenti": [
+   "2026-24451",
+   "2024-31203",
+   "2024-11901",
+   "2023-22181",
+   "2023-15373",
+   "2023-12602",
+   "2023-09577",
+   "2022-22541",
+   "2022-19109",
+   "2022-07072",
+   "2021-23994",
+   "2021-14155",
+   "2021-09033",
+   "2020-17333",
+   "2020-07571",
+   "2020-06695",
+   "2020-04165",
+   "2020-03007",
+   "2019-26534",
+   "2019-12325"
+  ]
+ },
+ "lavoro_forzato": {
+  "amends": [],
+  "based_on": [
+   "32026R0903",
+   "52025IP0154",
+   "52025IP0301",
+   "52026IP0149",
+   "52026XC04637"
+  ],
+  "corrects": [],
+  "proposes_to_amend": [
+   "52026PC1184"
+  ],
+  "repeals": []
+ },
+ "natural_earth": {
+  "pubblicata": "2022-05-13T23:24:34Z",
+  "tag": "v5.1.2"
+ },
+ "ne_admin0": {
+  "byte": 13287234,
+  "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+ },
+ "traces_dds_v4": {
+  "wsdl": "a6eabe8e5dc977945251370103569395434d27e8424508b354dfb56444e40dfc",
+  "wsdl=1": "fdb07632d346577f13a5f0b08a704629f487c48798a1c48168bee8695158cbdc",
+  "wsdl=2": "2ef62df34657c27f562d02538be43cf14d60061c044da58002dc0e55ed94fc4d",
+  "xsd=1": "657d4cdbac387d760000b280c99bba82e509c5ce8202b3c30cc58e86a11dd2dc",
+  "xsd=2": "5162c764ccee3bbeffe929e384a380e8c5f508864f59f28f39a7ef185bba8436",
+  "xsd=3": "e815e3bf2b44736c490c16af8c3bc66d90b572e3687a2551dbf124cd5e59f17d",
+  "xsd=4": "6dbcaf59d89a6bdfd188008834f06964f301a40cf38717d316a4c9f10970d4cf",
+  "xsd=5": "c570201924fd221997c92281505b8fd7f4bb6924b3e14e66610558686969088a",
+  "xsd=6": "7186348230af6f1a68784f0de587c334a8c0b059c8608ee2a5434a22f0a9e851",
+  "xsd=7": "181ffe4396ef21804d5df5ec86ca74f71bc03d3c99d6eadbc3ce54cebd1736fc"
+ },
+ "traces_geojson": {
+  "byte": 64787,
+  "sha256": "e6221706b221c0b270dc6f67c10c477d57c9aa11768dc0a091c9cfa5ebbce168"
+ },
+ "traces_novita": {
+  "byte": 51101,
+  "sha256": "673417ec139bfadb1aaf7a5de51c396b6c318c5145ecf4371dcea22c9ea9f162"
+ },
+ "traces_novita_produzione": {
+  "byte": 51101,
+  "sha256": "673417ec139bfadb1aaf7a5de51c396b6c318c5145ecf4371dcea22c9ea9f162"
+ },
+ "traces_regole": {
+  "byte": 32694,
+  "sha256": "ae3ef3a57558669ee461a1b117c348eb73ac1fabe940839c926e1aedb2c653ca"
+ },
+ "traces_sd_v4": {
+  "wsdl": "ba1279e361c4dbca704a9e6d43a9d9d6dc87dd8fbe8a247e4efd3c20b1d991ae",
+  "wsdl=1": "0462e1dc2a6e978b9667fb031bcb09d24ae74379453604a977797cd1f8a28fad",
+  "wsdl=2": "ba3ad4fb27fe99a1528f71d4e56ea2d1b0e99e9f0b8119a002337dbda84cdf13",
+  "xsd=1": "602f57b7e99277aaccac1f276bbc678cc759dce53f6fe8de2db7822b9d961c1a",
+  "xsd=2": "5162c764ccee3bbeffe929e384a380e8c5f508864f59f28f39a7ef185bba8436",
+  "xsd=3": "e815e3bf2b44736c490c16af8c3bc66d90b572e3687a2551dbf124cd5e59f17d",
+  "xsd=4": "061a206084e625fd0629eae840c49b327fe84bd6a9f8cf1c0a2b556afe7f26a8",
+  "xsd=5": "6fbffcfd981c149a4823b603b39e3269589bbb54c326673ceb1f0b138efc2b02",
+  "xsd=6": "7186348230af6f1a68784f0de587c334a8c0b059c8608ee2a5434a22f0a9e851",
+  "xsd=7": "181ffe4396ef21804d5df5ec86ca74f71bc03d3c99d6eadbc3ce54cebd1736fc"
+ },
+ "uflpa_entity_list": {
+  "conteggio": 24,
+  "documenti": [
+   "2026-22094",
+   "2026-15628",
+   "2025-14970",
+   "2025-00901",
+   "2024-27337",
+   "2024-25423",
+   "2024-24582",
+   "2024-23778",
+   "2024-22539",
+   "2024-17509",
+   "2024-14491",
+   "2024-12631",
+   "2024-10544",
+   "2024-08735",
+   "2024-07381",
+   "2023-26984",
+   "2023-21131",
+   "2023-16361",
+   "2023-12178",
+   "2023-12481"
+  ]
+ },
+ "uk_forest_risk": {
+  "byte": 105194,
+  "sha256": "7625747f308b44d1f445d1e48348caa2d4938589e15d789d8b27a9d1b8e3f75f"
+ },
+ "untp_test": {
+  "pubblicata": "2026-02-02T07:42:58Z",
+  "tag": "0.2.1"
+ },
+ "w3c_pq_chiavi_mldsa": {
+  "byte": 33459,
+  "sha256": "e22fd0f5bd9f9753aa665d9a7214ddc60a3bbc959c1242640b86a4dc509b360c"
+ },
+ "w3c_pq_chiavi_slhdsa": {
+  "byte": 457,
+  "sha256": "d141e42f7068b42e2d9064b1b271a210ae8485df11851dccd2987a8d999229ef"
+ },
+ "w3c_pq_hash_data": {
+  "byte": 1685,
+  "sha256": "6d51a673b1429653dd34e0df9561cf68c45050efdd01fbf832ceb049463e921a"
+ },
+ "w3c_pq_mldsa44_jcs": {
+  "byte": 6555,
+  "sha256": "359bc3bac35e10753e2f18616b35d15c77186828b6b1f04f945c34b79b753d15"
+ },
+ "w3c_pq_mldsa44_rdfc": {
+  "byte": 6442,
+  "sha256": "7e86bf9534bbba7cc6cce6c50ca7a3aff6de2fc097728fba43087a746f3bdb61"
+ },
+ "w3c_pq_mldsa65_jcs": {
+  "byte": 8594,
+  "sha256": "d3693f371f7f943b30aed59de941ea8e9311e2ba9ade8d16e44280d4af5c4387"
+ },
+ "w3c_pq_mldsa65_rdfc": {
+  "byte": 8481,
+  "sha256": "d955de51cad73275dc268d02cb0b51620fbdac898794c23c0bc1a810a368b15a"
+ },
+ "w3c_pq_slhdsa128_jcs": {
+  "byte": 12099,
+  "sha256": "0045eb78cc20b1c6b8e1e578304dd1e3e7d5c6abe24835eb1b4407a371a82b9b"
+ },
+ "w3c_pq_slhdsa128_rdfc": {
+  "byte": 11986,
+  "sha256": "4dc55fe4dadc79665564b215883666455d00ecdb7268ab95963a52c8e38cc227"
+ },
+ "w3c_pq_specifica": {
+  "byte": 418940,
+  "sha256": "cd30d248b877e91ae1a3f418c26753758bb1c753adc731284d5d1ee34c82c51c"
+ },
+ "w3c_vc_dm_21": {
+  "byte": 952027,
+  "sha256": "90dfd781f6928f6097cb889f71a7d575a36485f7c42de3994637fbfc5723ba7f"
+ }
+}

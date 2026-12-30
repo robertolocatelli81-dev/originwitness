@@ -1,0 +1,102 @@
+OriginWitness
+Copyright 2026 Roberto Locatelli. Codice sotto Apache-2.0 (LICENSE).
+
+Specifiche e dati di questo progetto: Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0), testo in
+LICENSES/CC-BY-4.0.txt (https://creativecommons.org/licenses/by/4.0/legalcode.txt, letto il 29/12/2026). Attribuzione:
+«Roberto Locatelli», col nome del progetto e la versione. Sono i documenti .md dentro originwitness/, norme/ e
+conformita/, la cartella docs/, il contesto JSON-LD originwitness/vc/contesti/originwitness-v0.1.jsonld,
+originwitness/ai/catalogo.json, la struttura delle tabelle originwitness/legalita/protocolli.json,
+originwitness/base/rischio_paesi.json e originwitness/base/allegato1_eudr.json, e norme/fonti.json, norme/stato.json,
+norme/registro.jsonl. REUSE.toml dice la licenza di ogni file; in caso di dubbio vale REUSE.toml. I dati di fatto presi
+da atti e documenti pubblici restano dei loro autori, come detto qui sotto voce per voce.
+
+Questo repository contiene dati di terzi, ciascuno con la sua licenza:
+
+- originwitness/base/paesi_iso3166.json: i codici ISO 3166-1 alfa-2 tratti da data/iso_3166-1.json di Debian iso-codes v4.20.1
+  (https://salsa.debian.org/iso-codes-team/iso-codes), SPDX-FileCopyrightText: 2016 Dr. Tobias Quathamer,
+  SPDX-License-Identifier: LGPL-2.1-or-later (testo in LICENSES/LGPL-2.1-or-later.txt, dallo stesso tag).
+  File derivato e modificato: contiene solo i codici alfa-2 del file di origine (sha256 nel file), estratti il
+  30/11/2026 da norme/aggiorna_paesi.py; la fonte è sorvegliata in norme/fonti.json (iso3166_1).
+
+- originwitness/base/confini_paesi.json: confini dei paesi derivati da Natural Earth 1:10m admin 0, v5.1.2
+  (https://github.com/nvkelso/natural-earth-vector), semplificati a 0,01 gradi. Natural Earth è di pubblico dominio
+  (https://www.naturalearthdata.com/about/terms-of-use/, letto il 30/11/2026 e il 29/12/2026: LICENSES/LicenseRef-Natural-Earth-public-domain.txt). Made with Natural Earth.
+  Confini di fatto e generalizzati: usati solo per avvisi, mai per rifiutare. Nel file derivato: i territori con un
+  codice ISO che Natural Earth disegna dentro un altro paese hanno la loro parte di geometria; le zone senza codice
+  ISO sono tenute a parte; la Crimea vale anche per UA e il Sahara occidentale disegnato nel Marocco anche per EH
+  (tabelle e motivi in norme/aggiorna_confini.py). Rigenerato da norme/aggiorna_confini.py (shapely 2.1.2, GEOS
+  3.13.1); la fonte è sorvegliata in norme/fonti.json (natural_earth, ne_admin0).
+
+- copia del nucleo comune (originwitness/base/_nucleo): omega-nucleo-comune, versione in NUCLEO_MANIFEST.json, Apache-2.0, dallo stesso autore, senza
+  modifiche (LICENSE, NOTICE e impronte dei file in NUCLEO_MANIFEST.json nella stessa cartella).
+
+- originwitness/base/filepriv.py: da pq-scitt 0.5.0 (src/pq_scitt/filepriv.py, commit 94cb618, Apache-2.0, stesso autore), con la
+  sola funzione dei nomi di dispositivo di Windows portata dentro.
+
+- tests/vettori_rfc3161/: una risposta RFC 3161 e due certificati di una TSA di prova fatta da questo progetto con
+  `openssl ts` (genera.sh nella stessa cartella; chiavi private cancellate alla nascita; sha256 in SHA256SUMS).
+  marche_costruite.der e .json: marche buone e difettose di una TSA inventata, fatte da noi il 29/12/2026 con chiavi solo in memoria.
+  Nessun dato di terzi né di persone. Sostituiscono dal 2/12/2026 una risposta e i certificati di una TSA pubblica,
+  che portavano l'indirizzo di contatto personale del gestore e non avevano condizioni d'uso scritte. Rifatti il
+  29/12/2026: soggetto dei certificati «vettori-di-prova-test», nessun nome di progetto dentro.
+
+- originwitness/legalita/marca.py: il controllo delle risposte RFC 3161 riprende omega-evidence (omega_evidence/timestamp.py,
+  Apache-2.0, stesso autore). Il formato dei file .ots segue python-opentimestamps (LGPL-3.0), letto il 29/12/2026 e
+  non copiato: qui ci sono l'intestazione, i numeri delle operazioni e delle attestazioni e i limiti di lunghezza, in un
+  lettore scritto da noi.
+
+- originwitness/base/rischio_paesi.json: i codici ISO 3166-1 dei paesi a basso e ad alto rischio dell'allegato del regolamento di
+  esecuzione (UE) 2025/1093 della Commissione (http://data.europa.eu/eli/reg_impl/2025/1093/oj, testo letto sul Cellar
+  dell'Ufficio delle pubblicazioni l'1/12/2026, versioni inglese e italiana). Solo dati di fatto (quali paesi in quale
+  lista), non il testo dell'atto. Rigenerato da norme/aggiorna_rischio.py; la fonte è sorvegliata in norme/fonti.json
+  (eudr_paesi).
+
+- originwitness/base/allegato1_eudr.json: le voci della nomenclatura combinata dell'allegato I del regolamento (UE)
+  2023/1115, testo consolidato 02023R1115-20260918 (http://data.europa.eu/eli/reg/2023/1115/2026-09-18, letto sul
+  Cellar il 14/12/2026 e riletto il 29/12/2026: stessa impronta, scritta nel file), con le date di applicazione. Solo
+  dati di fatto, non il testo dell'atto; il consolidato è uno strumento di documentazione, fa fede la Gazzetta
+  ufficiale dell'Unione europea. © Unione europea; riuso alle condizioni della Decisione 2011/833/UE della
+  Commissione (fonte citata, significato non alterato). Rigenerato da norme/aggiorna_allegato1.py; fonte sorvegliata
+  in norme/fonti.json (eudr).
+
+- originwitness/legalita/protocolli.json: titolo, firmatari, data, ambito e soglie di tre protocolli di legalità
+  pubblicati dalle amministrazioni che li hanno firmati (indirizzo, sha256 del file e data di lettura nel campo
+  «fonte» di ogni voce). Solo dati di fatto riscritti come struttura, non il testo dei protocolli.
+
+- originwitness/base/identificativi.py: le FORME delle partite IVA dei paesi UE sono quelle della tabella «VAT numbers
+  issued by different EU countries» dell'amministrazione fiscale finlandese (vero.fi, aggiornata il 17/01/2025, letta
+  il 2/12/2026): solo dati di fatto (quante cifre e lettere per paese), riscritti come strutture, non il testo.
+- Dipendenza facoltativa, non inclusa nel repository: cryptography (https://github.com/pyca/cryptography),
+  Apache-2.0 OR BSD-3-Clause (licenza letta su PyPI il 2/12/2026), usata da originwitness/vc/firma.py per le firme Ed25519
+  e ML-DSA (44 e 65).
+- Dipendenza facoltativa, non inclusa nel repository: SLH-DSA (https://github.com/colinxu2020/slhdsa), LGPL-3.0-or-later
+  (licenza letta su PyPI e su GitHub il 3/12/2026), usata da originwitness/vc/firma.py per le firme SLH-DSA-SHA2-128s
+  (gruppo facoltativo «pq»). Chi la installa la riceve con la sua licenza; il codice di questo progetto la importa soltanto.
+- Vettori della specifica W3C Quantum-Resistant Cryptosuites v1.0 (https://github.com/w3c/vc-di-quantum-resistant,
+  commit 464de00; il LICENSE.md del repository, riletto a quel commit il 29/12/2026, mette i documenti sotto la W3C Software and
+  Document License e il codice sotto Apache-2.0): non copiati nel repository, scaricati per tests/test_pq.py da
+  norme/scarica_file.py con gli sha256 dello stato accettato (fonti w3c_pq_* in norme/fonti.json).
+- Dipendenza facoltativa, non inclusa nel repository: PyLD (https://github.com/digitalbazaar/pyld), BSD-3-Clause
+  (licenza letta su PyPI e nel file LICENSE del progetto il 2/12/2026), usata da originwitness/vc/jsonld.py per l'espansione
+  JSON-LD e la canonicalizzazione RDF.
+- originwitness/vc/contesti/: i contesti JSON-LD https://www.w3.org/ns/credentials/v2 e .../credentials/examples/v2 (W3C; SHA-384
+  uguali a quelle pubblicate nella Raccomandazione VC 2.0), https://w3id.org/security/data-integrity/v2 e
+  https://w3id.org/security/multikey/v1 (W3C; il 30/12/2026 i due indirizzi rinviano a www.w3.org/2025/credentials/vcdi/), copiati senza modifiche il 2/12/2026.
+  Copyright © World Wide Web Consortium. https://www.w3.org/copyright/software-license-2023/
+- tests/contesto_citizenship_v4rc1.jsonld: contesto https://w3id.org/citizenship/v4rc1 (W3C Credentials Community
+  Group, repository w3c-ccg/citizenship-vocab, W3C Software and Document License), copiato senza modifiche il
+  2/12/2026, usato solo dal vettore di prova eddsa-rdfc-2022.
+- Dati usati a richiesta, non inclusi nel repository: JRC Global map of forest cover 2020 - version 4 (European
+  Commission, Joint Research Centre, doi:10.2905/JRC.3KATEH8), licenza EUPL v1.2 nella scheda del catalogo JRC (letta
+  il 2/12/2026; il 29/12/2026 il catalogo e il server della mappa rinviavano a una pagina di sospensione temporanea
+  dei servizi e la scheda non si è potuta rileggere); originwitness/bilancio/gfc.py legge a pezzi il COG pubblicato dal JRC e porta la citazione in ogni esito.
+- Dati usati a richiesta, non inclusi nel repository: dati OCDS di ANAC (Autorità Nazionale Anticorruzione) tramite
+  l'Open Contracting Partnership (publication 117), licenza dell'editore dichiarata CC BY 4.0; originwitness/legalita/ocds.py legge
+  il file che l'operatore scarica.
+- tests/test_vc.py: This software includes material copied from or derived from «Data Integrity EdDSA Cryptosuites
+  v1.0», Appendix B, Representations eddsa-rdfc-2022 and eddsa-jcs-2022
+  (https://www.w3.org/TR/2025/REC-vc-di-eddsa-20250515/) and from
+  «Bitstring Status List v1.0», Example 3 (https://www.w3.org/TR/2025/REC-vc-bitstring-status-list-20250515/).
+  Copyright © 2025 World Wide Web Consortium. https://www.w3.org/copyright/software-license-2023/
+  Modifiche: il JSON degli esempi è riscritto come dizionari Python; i valori sono quelli della Raccomandazione.
+  Testo intero della licenza: LICENSES/LicenseRef-W3C-software-and-document-2023.txt (letto sul sito W3C il 2/12/2026).
