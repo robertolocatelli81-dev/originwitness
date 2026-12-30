@@ -22,7 +22,8 @@ import math
 from . import geo
 
 GIRO = 360_000_000                       # milionesimi di grado
-MAX_LAVORO = 3_000_000                   # coppie di riquadri e di lati confrontate; tempi misurati in tests/test_sovrapposizioni.py
+MAX_LAVORO = 3_000_000                   # coppie di riquadri e di lati confrontate. Misurato il 30/12/2026 (x86_64, Python 3.11,
+#                                          un core) su tre file ostili che arrivano al tetto: da 2 a 9 secondi
 MAX_COPPIE = 1000                        # coppie elencate
 MINIMO_PIANO = 80                        # milionesimi di grado al quadrato: a ogni latitudine non più di 1 m²
 BIT = 40                                 # cifre binarie dopo la virgola delle latitudini a metà di un lato

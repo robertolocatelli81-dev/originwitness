@@ -92,7 +92,7 @@ Paths are under `originwitness/`. The core needs only the Python standard librar
 - **Ed25519 keys and signatures off the subgroup** are refused before the library's equation: a key that RFC 8032
   does not decode, of small or of mixed order, and an R of small order (rule of the common core,
   `tests/test_ed25519_ordine_20261225.py`). The library alone takes some of them.
-- **Tests**: 33 test files, 522 tests, green on 30 December 2026 on our own arm64 Mac with the steps of the CI: on
+- **Tests**: 36 test files, 554 tests, green on 30 December 2026 on our own arm64 Mac with the steps of the CI: on
   Python 3.10 to 3.15, both with the standard library alone (tests of the optional groups skipped) and with the
   optional groups and the outside files (nothing skipped); with generative inputs on the closed formats and mutation
   testing of the verification code; CI for Linux, macOS and Windows, x86_64 and arm64, with and without the

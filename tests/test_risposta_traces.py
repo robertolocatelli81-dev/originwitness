@@ -180,8 +180,29 @@ class Risposta(unittest.TestCase):
                   dict(base, dichiarato={"ruolo": PERSONA, "il": IL})):
             with self.assertRaises(T.RispostaNonValida):
                 T.controlla(r)
+        lista = fa(DDS, elenco(voce()))
+        T.controlla(dict(lista, data=None))                                                             # nell'elenco la data è facoltativa
+        for k, v in (("stato", None), ("data", "ieri"), ("data", 5), ("richiesta_sha256", "a" * 64), ("esito", "inesistente")):
+            for esito in ("utilizzabile", "non_utilizzabile"):
+                with self.assertRaises(T.RispostaNonValida, msg=(k, v)):
+                    T.controlla({**lista, "esito": esito, k: v})
+        senza = dict(base, scheda_sha256=conserva.impronta(SD))                                         # la scheda non ha il numero di verifica
+        with self.assertRaisesRegex(T.RispostaNonValida, "la scheda non dice così"):
+            T.della_scheda(senza, SD)
+        T.della_scheda(dict(senza, verifica="non_in_scheda"), SD)
         with self.assertRaisesRegex(T.RispostaNonValida, "un'altra scheda"):
             T.della_scheda(base, SD_CON)
+
+
+    def test_limiti_esatti(self):
+        for numero, ver, ok in (("A", "12345", True), ("A" * 14, "V" * 35, True), ("A" * 15, "12345", False), ("A", "1234", False), ("A", "V" * 36, False)):
+            s = conserva.scheda("dds", b"x", "2026-11-15", numero, ver, CHIAVE) if ok else DDS
+            for a in ((verifica(), richiesta(numero, ver)), (elenco(voce(numero if ok else NUMERO, ver)),)):
+                if ok:
+                    self.assertEqual(fa(s, *a)["verifica"], "uguale")
+                elif len(a) == 2 or len(numero) == 1:
+                    self.rifiuta("caratteri ASCII", s, *a)
+        self.assertEqual(fa(DDS, elenco(voce(), *[voce("A")] * 99))["esito"], "utilizzabile")               # 100 voci: il massimo dello schema
 
 
 class Comando(unittest.TestCase):

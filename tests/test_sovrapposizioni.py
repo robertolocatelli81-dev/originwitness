@@ -106,6 +106,14 @@ class Sovrapposizioni(unittest.TestCase):
                 self.assertEqual(avvisi(p, q), [], (k, sposta))
         self.assertEqual(len(avvisi(a, rett(10_009_990, 45_000_000))), 1)                              # controllo: circa 80 cm
 
+    def test_bordo_nel_riquadro(self):
+        q = rett(0, 0, 100, 60)
+        for riquadro, atteso in (((0, 0, 100, 60), 320), ((50, 0, 100, 60), 160), ((90, 50, 200, 200), 20), ((10, 10, 20, 20), 0), ((101, 0, 200, 60), 0)):
+            self.assertEqual(S._bordo([q], *riquadro), atteso, riquadro)
+        # una striscia larga un milionesimo è un bordo; larga cinque no
+        self.assertEqual(avvisi(rett(0, 0), rett(9_999, 0)), [])
+        self.assertEqual(len(avvisi(rett(0, 0), rett(9_995, 0))), 1)
+
     def test_contro_l_altro_metodo(self):
         rnd, trovate, nulle = random.Random(20261230), 0, 0
         scala = G.area_ettari(gradi(rett(0, 0, 1_000, 1_000))) / 1e6

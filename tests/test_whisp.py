@@ -91,6 +91,8 @@ class Whisp(unittest.TestCase):
             self.assertEqual(dice(meta=meta, EUFO_2020=v)["EUFO_2020"], "non_disponibile")
         self.assertEqual(leggi(fc(f(A, meta, EUFO_2020=None)), A)["whisp"]["non_disponibili"], ["EUFO_2020"])
         self.rifiuta("detta non disponibile", fc(f(A, meta)))
+        tutte = dict(meta, risk_inputs_unavailable=["EUFO_2020"], multipart_split={"parti": 2})                # ogni chiave che Whisp scrive
+        self.assertEqual(dice(meta=tutte, EUFO_2020=None)["EUFO_2020"], "non_disponibile")
 
     def test_gli_stessi_appezzamenti(self):
         gira = {"type": "Polygon", "coordinates": [[*A["coordinates"][0][2:], *A["coordinates"][0][1:3]][::-1]]}
