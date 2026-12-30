@@ -1,7 +1,8 @@
 """Messaggi GS1 per l'EUDR («RegulatoryNotification», GS1 European Union Deforestation Regulation Standard Release
 P-2, Provisional DRAFT Standard, ottobre 2026, letto su ref.gs1.org il 2/12/2026; la Release P-3 di dicembre 2026 ha
-schema e contesto identici al byte, misurato il 14/12/2026; © GS1 AISBL; implementazione
-royalty-free secondo la GS1 IP Policy). Specifica: originwitness/bilancio/GS1.md.
+schema e contesto identici al byte, misurato il 14/12/2026; © GS1 AISBL). GS1 dichiara la propria proprietà
+intellettuale disponibile royalty-free per quanto possibile, o se necessario con licenza RAND, secondo la GS1 IP Policy;
+i brevetti di terzi sono esclusi. Specifica: originwitness/bilancio/GS1.md.
 
 Profilo «gs1-eudr-p2»: la versione dello standard sta nel nome del profilo, perché il @context che lo standard
 prescrive (https://ref.gs1.org/standards/eudr/context.jsonld) non porta la versione.

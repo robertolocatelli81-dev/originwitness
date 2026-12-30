@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+- `bilancio/gs1.py` said that implementing the GS1 EUDR standard is royalty-free. GS1 promises less: its own intellectual
+  property royalty-free to the greatest extent possible, or when necessary under a RAND licence, and patents of third
+  parties are excluded. The sentence is corrected (`bilancio/GS1.md` already said it right); no code changes.
+
 ## 0.2.0 (2026-12-30)
 
 First public release. Earlier versions were never published.
