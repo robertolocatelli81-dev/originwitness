@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — unreleased
+## 0.3.0 (2026-12-31)
 
 **Verdicts that change.** A dossier no longer calls a due diligence statement positive because its number was written down:
 
@@ -14,8 +14,8 @@
 Of the new outcomes only `positivo_con_risposta` is a positive one. Negative attestations do not change.
 
 - The dossier format is `originwitness-fascicolo/0.3`: each attestation has a new key, `risposta`. A 0.2 dossier is refused with the
-  reason, and so is a `SupplierDossierCredential` issued from one: verify both with version 0.2.0, or make the dossier again from
-  the register.
+  reason, and so is a `SupplierDossierCredential` issued from one: verify both with version 0.2.0
+  (`pip install originwitness==0.2.0`), or make the dossier again from the register.
 - New `bilancio.risposta_traces` (`bilancio/RISPOSTA_TRACES.md`): reads offline the answer of the EU information system on a
   declaration number (`VerifyDeclarationResponse` with its request, or the overview of a DDS or simplified declaration, V4), as
   the operator saved it, and compares it with the retention record. The program does not connect to the system. The answer is

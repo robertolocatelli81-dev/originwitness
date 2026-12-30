@@ -69,7 +69,7 @@ Un'attestazione entra nel registro perché una persona la scrive: `dichiarante` 
 | `positivo_con_risposta` | esito positivo retto da una scheda con un numero del sistema UE e dalla ricevuta di una risposta `utilizzabile` su quel numero |
 | `positivo_con_scheda` | esito positivo retto da una `scheda_conservazione` valida che non ha un numero del sistema (informazioni degli artt. 9 e 5) |
 | `numero_dichiarato_non_confermato` | una scheda con un numero del sistema UE senza la risposta, o una `dds_eudr` retta da un `documento_esterno` (che non si legge): il numero lo dice l'operatore, nessuno lo ha confermato. **Non è un esito positivo** |
-| `numero_non_utilizzabile` | la risposta allegata dice che la dichiarazione esiste ma non è utilizzabile (ritirata, rifiutata…): **non è un esito positivo** |
+| `numero_non_utilizzabile` | la risposta allegata dice che la dichiarazione esiste ma non è utilizzabile, o nell'elenco ha uno stato diverso da `AVAILABLE` e `ARCHIVED` (ritirata, rifiutata, ma anche già richiamata da un'altra: lo stato è nella ricevuta): **non è un esito positivo** |
 | `numero_inesistente` | la risposta allegata dice che nessuna dichiarazione ha quei due numeri: **non è un esito positivo** |
 | `positivo_dichiarato` | esito positivo di una persona su un tipo diverso da `dds_eudr`, con il file conservato: un `documento_esterno`, o una ricevuta white list (che cosa dice l'elenco lo ha dichiarato chi lo ha letto) |
 | `non_documentato` | la persona ha registrato un esito positivo ma il file non è allegato: **non è un esito positivo** |

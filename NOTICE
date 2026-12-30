@@ -92,7 +92,8 @@ Questo repository contiene dati di terzi, ciascuno con la sua licenza:
   dei servizi e la scheda non si è potuta rileggere); originwitness/bilancio/gfc.py legge a pezzi il COG pubblicato dal JRC e porta la citazione in ogni esito.
 - Dati usati a richiesta, non inclusi nel repository: i risultati di Whisp (Open Foris, FAO; https://github.com/forestdatapartnership/whisp,
   programma MIT, letto il 30/12/2026) che l'operatore scarica. originwitness/bilancio/whisp.py ne legge il formato, senza codice di Whisp. Ogni
-  strato è di chi lo pubblica; licenza e citazione dei sette letti (JRC; University of Maryland GLAD, due; ESA WorldCover; Google per
+  strato è di chi lo pubblica; licenza e citazione dei sette letti (JRC; University of Maryland GLAD, due, di cui Whisp usa le perdite di Hansen e altri v1.13 anche nello strato della foresta
+  primaria; ESA WorldCover; Google per
   la Forest Data Partnership; MapBiomas; BNETD) sono in originwitness/bilancio/WHISP.md e in ogni esito.
 - Dati usati a richiesta, non inclusi nel repository: dati OCDS di ANAC (Autorità Nazionale Anticorruzione) tramite
   l'Open Contracting Partnership (publication 117), licenza dell'editore dichiarata CC BY 4.0; originwitness/legalita/ocds.py legge

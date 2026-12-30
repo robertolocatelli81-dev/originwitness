@@ -24,14 +24,20 @@ ISTANTE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\+00
 NOME = re.compile(r"[A-Za-z0-9_]{1,100}")
 LIBERO = "uso libero (catalogo Google Earth Engine, letto il 30/12/2026)"
 CCBY = "CC BY 4.0 (catalogo Google Earth Engine, letto il 30/12/2026)"
+# la collezione 10 che Whisp legge non ha una scheda sua nel catalogo: la licenza è quella che MapBiomas scrive sul suo sito
+CCBY_MAPBIOMAS = "CC BY 4.0 (sito MapBiomas e scheda del catalogo Google Earth Engine della raccolta lulc/v1, letti il 30/12/2026)"
+SENZA_PAESE = ("not found", "Unknown")   # ciò che Whisp scrive in ProducerCountry e in Country fuori dai confini amministrativi
 # colonna: (licenza, citazione, codici del paese se è una mappa nazionale)
 MAPPE = {
     "EUFO_2020": (LIBERO + "; EUPL v1.2 nella scheda JRC", gfc.CITAZIONE, None),
-    "GLAD_Primary": (LIBERO, "Turubanova et al. (2018), Environmental Research Letters, doi:10.1088/1748-9326/aacd1c", None),
+    # Whisp toglie dalla foresta primaria del 2001 le perdite 2001-2020 di Hansen e altri (CC BY 4.0): si citano tutti e due
+    "GLAD_Primary": (LIBERO + "; perdite 2001-2020 tolte con Hansen e altri v1.13, " + CCBY,
+                     "Turubanova et al. (2018), Environmental Research Letters, doi:10.1088/1748-9326/aacd1c; "
+                     "Hansen et al. (2013), High-Resolution Global Maps of 21st-Century Forest Cover Change, Science 342 (dati v1.13)", None),
     "GFC_TC_2020": (CCBY, "Hansen et al. (2013), High-Resolution Global Maps of 21st-Century Forest Cover Change, Science 342 (dati v1.13)", None),
     "ESA_TC_2020": (CCBY, "Zanaga et al. (2021), ESA WorldCover 10 m 2020 v100, doi:10.5281/zenodo.5571936", None),
     "Forest_FDaP": (CCBY, "This dataset is produced by Google for the Forest Data Partnership. Contains modified Copernicus Sentinel data", None),
-    "nBR_MapBiomas_col10_forest_Brazil_2020": (CCBY, "MapBiomas, Collection 10; Souza et al. (2020), Remote Sensing 12(17), doi:10.3390/rs12172735", {"BR", "BRA"}),
+    "nBR_MapBiomas_col10_forest_Brazil_2020": (CCBY_MAPBIOMAS, "MapBiomas, Collection 10; Souza et al. (2020), Remote Sensing 12(17), doi:10.3390/rs12172735", {"BR", "BRA"}),
     "nCI_Forest_bnetd_2020": (CCBY, "BNETD Land Cover Map 2020", {"CI", "CIV"}),
 }
 SENZA_DIRITTI = re.compile(r"TMF_undist|ForTy_forest_2020|nBR_INPE_\w+|nBR_BFS_\w+|nCO_ideam_forest_2020|nCM_Treecover_2020")
@@ -96,7 +102,7 @@ def _metadati(p, dove):
 def _mappa(nome, p, area, percento, punto, via, dove):
     """{valore, quota, dice} di una mappa su un appezzamento; None se è nazionale, di un altro paese, e il file non la ha."""
     paesi = MAPPE[nome][2]
-    paese = next((p[k] for k in ("ProducerCountry", "Country") if isinstance(p.get(k), str) and p[k]), None)
+    paese = next((p[k] for k in ("ProducerCountry", "Country") if isinstance(p.get(k), str) and p[k] and p[k] not in SENZA_PAESE), None)
     altrove = paesi is not None and paese is not None and paese not in paesi
     v = p.get(nome)
     n = None if v is None else _numero(v, f"{dove}.{nome}")
@@ -172,6 +178,9 @@ def _leggi(testo_geo, testo_whisp, e):
         voci = [m["dice"] for m in mappe.values() if m["dice"] in ("foresta", "poca", "nessuna")]
         accordo = "in_disaccordo" if 0 < voci.count("foresta") < len(voci) else \
             ("nessuna", "una_sola")[len(voci)] if len(voci) < 2 else "concordi"
+        # una mappa mondiale che manca dal file non può essere d'accordo: togliere una colonna non dà «concordi»
+        if accordo == "concordi" and any(m["dice"] in ("senza_dato", "non_disponibile") for n, m in mappe.items() if MAPPE[n][2] is None):
+            accordo = "incompleto"
         letti.append({"geometrie": geometrie, "area": p["Area"].testo, "unita": p["Unit"], "mappe": mappe, "accordo": accordo})
     if len(metadati) > 1:
         raise WhispNonValido(f"file di Whisp: {META} diverso da un appezzamento all'altro")

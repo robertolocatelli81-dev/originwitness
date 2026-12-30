@@ -92,7 +92,7 @@ Paths are under `originwitness/`. The core needs only the Python standard librar
 - **Ed25519 keys and signatures off the subgroup** are refused before the library's equation: a key that RFC 8032
   does not decode, of small or of mixed order, and an R of small order (rule of the common core,
   `tests/test_ed25519_ordine_20261225.py`). The library alone takes some of them.
-- **Tests**: 36 test files, 554 tests, green on 30 December 2026 on our own arm64 Mac with the steps of the CI: on
+- **Tests**: 36 test files, 560 tests, green on 31 December 2026 on our own arm64 Mac with the steps of the CI: on
   Python 3.10 to 3.15, both with the standard library alone (tests of the optional groups skipped) and with the
   optional groups and the outside files (nothing skipped); with generative inputs on the closed formats and mutation
   testing of the verification code; CI for Linux, macOS and Windows, x86_64 and arm64, with and without the
@@ -141,7 +141,8 @@ suites, not a W3C certification. Nor is it related to Witness, the in-toto proje
   schemas and samples, read on 30 December 2026; no real answer has been read.
 - `bilancio.whisp` reads the file the operator downloaded; it does not run Whisp and does not check the values against the maps. The
   file is not signed. Only maps whose licence was clear on 30 December 2026 are read: seven, listed in `bilancio/WHISP.md`; the
-  others are named without their value. "In agreement" can mean that all of them say forest. The format comes from Whisp's published
+  others are named without their value, and so are the other forest maps Whisp carries that we have not examined. "In agreement"
+  can mean that all of them say forest; it is not given when one of the five world maps is missing from the file. The format comes from Whisp's published
   code: no real result has been read, and the Whisp files used in the tests have invented values.
 - An outside document that contains or names one of our receipts is refused (`fascicolo/FASCICOLO.md`, 2.5). Example: a text
   report that prints the receipt's `originwitness-white-list-ricevuta/0.2` line cannot be attached; attach the receipt. The outputs of
@@ -167,7 +168,8 @@ suites, not a W3C certification. Nor is it related to Witness, the in-toto proje
   country, or outside the declared one. With no country declared the result says that the place was not checked.
 - Polygons of the same file that overlap get a warning in `avvisi_sovrapposizione`, with the pair and the hectares in common;
   the verdict does not change. A shared border is not an overlap, and neither is a strip as thin as the truncation to 6
-  decimals (about 11 cm): such a strip is not reported. Points are not compared, and neither are polygons in different files
+  decimals (about 11 cm): such a strip is not reported, however long it is, and many of them can add up to a
+  measurable area. Points are not compared, and neither are polygons in different files
   of one statement. The search stops after 3 million comparisons or 1000 pairs, and the warning then says so.
 - A polygon across the antimeridian is not split: it gets a warning in `avvisi_area`, and the area computed for it is
   wrong.

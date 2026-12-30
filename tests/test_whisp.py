@@ -80,10 +80,26 @@ class Whisp(unittest.TestCase):
 
     def test_accordo(self):
         niente = {n: None for n in W.MAPPE}
-        for valori, atteso in (({}, "nessuna"), ({"EUFO_2020": 0}, "una_sola"), ({"EUFO_2020": 0, "ESA_TC_2020": 1}, "concordi"),
-                               ({"EUFO_2020": 99, "ESA_TC_2020": 99}, "concordi"), ({"EUFO_2020": 99, "ESA_TC_2020": 0}, "in_disaccordo"),
+        for valori, atteso in (({}, "nessuna"), ({"EUFO_2020": 0}, "una_sola"), ({"EUFO_2020": 0, "ESA_TC_2020": 1}, "incompleto"),
+                               ({"EUFO_2020": 99, "ESA_TC_2020": 99}, "incompleto"), ({"EUFO_2020": 99, "ESA_TC_2020": 0}, "in_disaccordo"),
                                ({"EUFO_2020": 99, "GLAD_Primary": 0}, "una_sola"), ({"EUFO_2020": 0, "GLAD_Primary": 99}, "in_disaccordo")):
             self.assertEqual(leggi(fc(f(A, **{**niente, **valori})), A)["appezzamenti"][0]["accordo"], atteso, valori)
+
+    def test_concordi_solo_con_tutte_le_mappe_mondiali(self):
+        """Togliere dal file le colonne che dicono foresta non dà «concordi»; e il paese che Whisp scrive fuori dai confini non è un paese."""
+        mondo = {n: 0 for n, (_, _, paesi) in W.MAPPE.items() if paesi is None}
+        self.assertEqual(len(mondo), 5)
+        self.assertEqual(leggi(fc(f(A, **mondo)), A)["appezzamenti"][0]["accordo"], "in_disaccordo")          # MapBiomas dice foresta
+        tutte = dict(mondo, nBR_MapBiomas_col10_forest_Brazil_2020=0)
+        self.assertEqual(leggi(fc(f(A, **tutte)), A)["accordi"], {"concordi": 1})
+        for tolta in mondo:
+            for come in ("via", None):
+                self.assertEqual(leggi(fc(f(A, **{**tutte, tolta: come})), A)["accordi"], {"incompleto": 1}, (tolta, come))
+        via = fc(f(A, meta=dict(META, unavailable_datasets=["EUFO_2020"]), **dict(tutte, EUFO_2020=None)))
+        self.assertEqual(leggi(via, A)["accordi"], {"incompleto": 1})
+        m = "nBR_MapBiomas_col10_forest_Brazil_2020"
+        self.assertEqual(dice(**{m: 0}, ProducerCountry="not found", Country="Unknown")[m], "non_dice")
+        self.assertIn("Hansen", W.MAPPE["GLAD_Primary"][1])                                                  # lo strato usa anche le sue perdite
 
     def test_mappa_non_disponibile(self):
         meta = dict(META, unavailable_datasets=["EUFO_2020"])

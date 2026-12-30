@@ -172,6 +172,9 @@ def _leggi(risposta, richiesta, riferimento):
     for i, v in enumerate(voci):
         _scelta(v["status"], STATI, f"risposta.{voce}[{i}].status")
     mie = [v for v in voci if v.get("referenceNumber") == riferimento]
+    # lo stesso numero con spazi o altre maiuscole è una seconda voce su quel numero, non un'altra dichiarazione
+    if any(v not in mie and "".join(v.get("referenceNumber", "").split()).upper() == riferimento.upper() for v in voci):
+        raise RispostaNonValida("risposta: una voce ha il numero della scheda scritto in un altro modo")
     if len(mie) != 1:
         raise RispostaNonValida("risposta: " + ("più voci con il numero della scheda" if mie else "non parla del numero della scheda"))
     [v] = mie
@@ -206,8 +209,14 @@ def controlla(r):
     _numero(r["riferimento"], "riferimento", 1, 14)
     if r["stato"] is not None and not (isinstance(r["stato"], str) and r["stato"] in STATI):
         raise RispostaNonValida(f"stato: null o uno di {sorted(STATI)}")
+    d = r["dichiarato"]
+    if not (isinstance(d, dict) and set(d) == {"ruolo", "il"} and isinstance(d["ruolo"], str) and d["ruolo"] in registro.RUOLI
+            and registro._istante_vero(d["il"])):
+        raise RispostaNonValida(f"dichiarato: {{ruolo, il}}, ruolo uno di {sorted(registro.RUOLI)}")
     if r["data"] is not None or della_verifica:
-        _istante(r["data"], "data")
+        # una risposta non si salva prima che il sistema l'abbia data (un giorno di margine: il fuso)
+        if (_istante(r["data"], "data").date() - _istante(d["il"], "dichiarato.il").date()).days > 1:
+            raise RispostaNonValida("data: la risposta è di dopo l'istante in cui è detta salvata")
     if della_verifica:
         torna = r["stato"] is None if r["esito"] == INESISTENTE else \
             not (r["esito"] == UTILIZZABILE and r["stato"] in STATI_NON_UTILI)
@@ -216,10 +225,6 @@ def controlla(r):
         torna = r["stato"] is not None and r["esito"] == (UTILIZZABILE if r["stato"] in STATI_UTILI else NON_UTILIZZABILE)
     if not torna:
         raise RispostaNonValida("esito, stato e verifica: non vanno insieme")
-    d = r["dichiarato"]
-    if not (isinstance(d, dict) and set(d) == {"ruolo", "il"} and isinstance(d["ruolo"], str) and d["ruolo"] in registro.RUOLI
-            and registro._istante_vero(d["il"])):
-        raise RispostaNonValida(f"dichiarato: {{ruolo, il}}, ruolo uno di {sorted(registro.RUOLI)}")
     return r
 
 

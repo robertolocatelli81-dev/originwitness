@@ -240,6 +240,20 @@ class Comando(unittest.TestCase):
 
 
 @serve
+class FascicoloVecchio(unittest.TestCase):
+    def test_credenziale_di_un_fascicolo_0_2_ha_il_motivo_anche_senza_il_file(self):
+        from originwitness.vc import uscite as U
+        c = U.credenziale_di("fascicolo", fascicolo_byte(), SEME, "urn:uuid:f", DAL)
+        nuda = {k: v for k, v in c.items() if k != "proof"}
+        nuda["credentialSubject"] = dict(nuda["credentialSubject"], formato="originwitness-fascicolo/0.2")
+        r = U.verifica(F.firma(nuda, SEME))
+        self.assertEqual((r["verified"], [e for e in r["errors"] if "con la versione 0.2.0" in e] != []), (False, True), r["errors"])
+        nuda["credentialSubject"]["formato"] = "altro/0.2"
+        r = U.verifica(F.firma(nuda, SEME))
+        self.assertEqual((r["verified"], [e for e in r["errors"] if "non ha la forma" in e] != []), (False, True), r["errors"])
+
+
+@serve
 class ChiFirma(unittest.TestCase):
     def test_credenziale_a_nome_di_un_altro(self):
         from originwitness.vc import uscite as U

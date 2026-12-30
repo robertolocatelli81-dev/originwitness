@@ -84,6 +84,33 @@ class Risposta(unittest.TestCase):
         nudo = elenco(voce()).split(b"<S:Body>")[1].split(b"</S:Body>")[0]
         self.assertEqual(fa(DDS, nudo)["esito"], "utilizzabile")                                       # senza la busta
 
+    def test_cronologia_e_numero_scritto_in_altro_modo(self):
+        """Una risposta non si salva prima che il sistema l'abbia data; il numero della scheda con uno spazio è una seconda voce."""
+        self.assertEqual(fa(DDS, verifica(quando="2026-12-31T09:00:00Z"), richiesta())["esito"], "utilizzabile")     # un giorno: il fuso
+        self.rifiuta("dopo l'istante in cui è detta salvata", DDS, verifica(quando="2027-01-02T00:00:00Z"), richiesta())
+        self.rifiuta("dopo l'istante in cui è detta salvata", DDS, elenco(voce().replace("2026-05-20", "2027-05-20")))
+        buona = fa(DDS, verifica(), richiesta())
+        with self.assertRaisesRegex(T.RispostaNonValida, "dopo l'istante"):
+            T.controlla(dict(buona, dichiarato={"ruolo": "operatore", "il": "2026-11-20T00:00:00Z"}))
+        for altro in (NUMERO + " ", " " + NUMERO, "\n" + NUMERO, NUMERO.lower()):
+            self.rifiuta("scritto in un altro modo", DDS, elenco(voce(), voce(numero=altro, status="REJECTED")))
+        self.assertEqual(fa(DDS, elenco(voce(), voce(numero="26BEAAAAAAAAAA", status="REJECTED")))["esito"], "utilizzabile")
+
+    def test_contenitore_dell_elenco_e_data_della_voce(self):
+        """Ciascuna delle tre cose che l'elenco non può avere è un rifiuto da sola; la data della voce manca o è un istante."""
+        pulito = elenco(voce())
+        self.assertEqual(fa(DDS, pulito)["esito"], "utilizzabile")
+        apre, chiude = b'"><d:ddsOverviewList>', b"</d:ddsOverviewList>"
+        self.assertEqual((pulito.count(apre), pulito.count(chiude)), (1, 1))
+        for rotto in (pulito.replace(apre, b'" altro="1"><d:ddsOverviewList>'), pulito.replace(apre, b'">testo<d:ddsOverviewList>'),
+                      pulito.replace(chiude, chiude + b"testo"), pulito.replace(chiude, chiude + b"<d:altro/>")):
+            self.rifiuta("solo elementi ddsOverviewList", DDS, rotto)
+        data = b"<c:date>2026-05-20T09:55:01.000Z</c:date>"
+        self.assertEqual(pulito.count(data), 1)
+        senza = fa(DDS, pulito.replace(data, b""))
+        self.assertEqual((senza["esito"], senza["data"]), ("utilizzabile", None))
+        self.rifiuta("risposta.date", DDS, pulito.replace(data, b"<c:date>ieri</c:date>"))
+
     def test_niente_di_riservato_nella_ricevuta(self):
         com = "<c:communicationToOperator><c:date>2026-05-20T09:55:01Z</c:date><c:content>testo riservato</c:content></c:communicationToOperator>"
         for r in (fa(DDS, elenco(voce("26BEZZZZZZZZZZ", "ALTRO123"), voce(dopo=com))), fa(DDS, verifica(), richiesta())):

@@ -104,6 +104,10 @@ def _forma_fascicolo(s):
     d = s.get("documento") if isinstance(s, dict) else None
     i = d.get("registro") if isinstance(d, dict) else None
     esa = white_list.ESA
+    nome = fascicolo.FORMATO.partition("/")[0] + "/"
+    if isinstance(s, dict) and isinstance(s.get("formato"), str) and s["formato"].startswith(nome) and s["formato"] != fascicolo.FORMATO:
+        # lo stesso motivo che dà fascicolo.verifica: chi ha solo la credenziale deve sapere con che cosa verificarla
+        raise UscitaNonValida(f"fascicolo: formato: {fascicolo.FORMATO} (uno 0.2 si verifica con la versione 0.2.0 di questo progetto)")
     if not (isinstance(s, dict) and set(s) == {"type", "formato", "impresa", "validoAl", "perTipo", "impronta",
                                                "documento"}
             and s["type"] == "SupplierDossier" and s["formato"] == fascicolo.FORMATO

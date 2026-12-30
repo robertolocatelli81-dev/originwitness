@@ -20,8 +20,8 @@
    "it": "Il numero della dichiarazione lo scrive l'operatore e nessuna risposta del sistema UE allegata lo conferma: non è un esito positivo.",
    "en": "The operator wrote the declaration number and no attached answer of the EU system confirms it: it is not a positive outcome."}},
   "per_tipo.numero_non_utilizzabile": {"stato": "proposta", "approvato_da": null, "testi": {
-   "it": "La risposta allegata del sistema UE dice che la dichiarazione esiste ma non è utilizzabile: non è un esito positivo.",
-   "en": "The attached answer of the EU system says that the declaration exists but is not usable: it is not a positive outcome."}},
+   "it": "La risposta allegata del sistema UE dice che la dichiarazione esiste ma non è utilizzabile, o la mostra in uno stato che non è fra quelli richiamabili: non è un esito positivo.",
+   "en": "The attached answer of the EU system says that the declaration exists but is not usable, or shows it in a status that cannot be referenced: it is not a positive outcome."}},
   "per_tipo.numero_inesistente": {"stato": "proposta", "approvato_da": null, "testi": {
    "it": "La risposta allegata del sistema UE dice che nessuna dichiarazione ha quel numero di riferimento e quel numero di verifica: non è un esito positivo.",
    "en": "The attached answer of the EU system says that no declaration has that reference number and that verification number: it is not a positive outcome."}},

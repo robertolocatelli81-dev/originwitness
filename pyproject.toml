@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "originwitness"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline-verifiable supply-chain evidence: EUDR due diligence, Italian anti-mafia white lists, legality protocols, public procurement links, W3C Verifiable Credentials 2.0"
 # code: Apache-2.0; our specifications and data: CC-BY-4.0; the rest is data of others (REUSE.toml, file by file)
 license = "Apache-2.0 AND CC-BY-4.0 AND LGPL-2.1-or-later AND LicenseRef-Natural-Earth-public-domain AND LicenseRef-W3C-software-and-document-2023"

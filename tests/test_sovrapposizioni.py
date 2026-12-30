@@ -106,6 +106,16 @@ class Sovrapposizioni(unittest.TestCase):
                 self.assertEqual(avvisi(p, q), [], (k, sposta))
         self.assertEqual(len(avvisi(a, rett(10_009_990, 45_000_000))), 1)                              # controllo: circa 80 cm
 
+    def test_striscia_sul_bordo_di_un_poligono_grande(self):
+        """Larga 2 milionesimi e lunga 41 dentro un quadrato da 1000: è una striscia sul bordo, non una sovrapposizione."""
+        a = rett(0, 0, 1_000, 1_000)
+        self.assertEqual(avvisi(a, rett(959, 100, 1_041, 2)), [])
+        self.assertEqual(avvisi(rett(959, 100, 1_041, 2), a), [])                                      # e nell'altro ordine
+        for nomi in ("ab", "ba"):                                                                    # chi dei due è «il più piccolo» non dipende dal nome
+            self.assertEqual(S.cerca([(nomi[0], [a]), (nomi[1], [rett(959, 100, 1_041, 2)])], [0]), [], nomi)
+            self.assertEqual(S.cerca([(nomi[0], [rett(959, 100, 1_041, 2)]), (nomi[1], [a])], [0]), [], nomi)
+        self.assertEqual(len(avvisi(a, rett(959, 100, 1_041, 40))), 1)                                 # controllo: larga 40
+
     def test_bordo_nel_riquadro(self):
         q = rett(0, 0, 100, 60)
         for riquadro, atteso in (((0, 0, 100, 60), 320), ((50, 0, 100, 60), 160), ((90, 50, 200, 200), 20), ((10, 10, 20, 20), 0), ((101, 0, 200, 60), 0)):
@@ -148,6 +158,12 @@ class Sovrapposizioni(unittest.TestCase):
         est = [(x + 179_996_000 - 360_000_000, y) for x, y in rett(5_000, 4_000, 1_000, 1_000)]
         self.assertEqual(S.cerca([("a", [giro, est]), ("b", [est])], [0]), [])
         self.assertEqual(len(S.cerca([("a", [giro]), ("b", [est])], [0])), 1)
+        # due buchi: si tolgono tutti e due
+        b1, b2, sopra = rett(2_000, 2_000, 2_000, 2_000), rett(6_000, 6_000, 2_000, 2_000), rett(1_000, 1_000, 8_000, 8_000)
+        attesi = G.area_ettari(gradi(sopra)) - G.area_ettari(gradi(b1)) - G.area_ettari(gradi(b2))
+        for buchi in ([b1, b2], [b2[::-1], b1]):
+            [a] = S.cerca([("a", [rett(0, 0, 10_000, 10_000), *buchi]), ("b", [sopra])], [0])
+            self.assertAlmostEqual(ettari(a), attesi, delta=0.0001)
 
     def test_antimeridiano(self):
         a_cavallo = [(179_995_000, 0), (-179_995_000, 0), (-179_995_000, 10_000), (179_995_000, 10_000), (179_995_000, 0)]
@@ -165,6 +181,11 @@ class Sovrapposizioni(unittest.TestCase):
                    (-170_000_000, 80_000_000)]
         [a] = avvisi(intorno, rett(0, 80_500_000))
         self.assertIn("$.features[0].geometry: letto attraverso l'antimeridiano", a)
+        # un lato di 180° esatti non attraversa l'antimeridiano: la regola dice «più di 180°»
+        meta = [(-180_000_000, 0), (0, 0), (0, 10_000), (-180_000_000, 10_000), (-180_000_000, 0)]
+        for coppia in ((meta, rett(-10_000, 0)), (rett(-10_000, 0), meta)):
+            [a] = avvisi(*coppia)
+            self.assertAlmostEqual(ettari(a), G.area_ettari(gradi(rett(-10_000, 0))), delta=0.001)
 
     def test_numeri_estremi(self):
         mondo = [(-90_000_000, -90_000_000), (89_000_000, -90_000_000), (89_000_000, 90_000_000), (-90_000_000, 90_000_000), (-90_000_000, -90_000_000)]
@@ -188,6 +209,16 @@ class Sovrapposizioni(unittest.TestCase):
             self.assertIn("non completa (oltre", detto[-1])
             self.assertLess(lavoro[0], S.MAX_LAVORO + 20_000)                                          # si ferma al tetto
         self.assertLess(time.process_time() - prima, 120)
+
+    def test_i_numeri_scritti_nel_readme(self):
+        """README: «after 3 million comparisons or 1000 pairs». Il tetto vale dal primo oltre, non da quello uguale."""
+        self.assertEqual((S.MAX_LAVORO, S.MAX_COPPIE), (3_000_000, 1000))
+        lavoro = [S.MAX_LAVORO - 1]
+        S._conta(lavoro, 1)
+        with self.assertRaises(S._Tetto):
+            S._conta(lavoro, 1)
+        detto = S.cerca([(str(k), [rett(k, k, 100_000, 100_000)]) for k in range(46)], [0])           # 1035 coppie
+        self.assertEqual((len(detto), "oltre 1000 coppie" in detto[-1]), (1001, True))
 
     def test_un_conto_solo_per_piu_file(self):
         conto, f = [0], raccolta(rett(0, 0), rett(5_000, 0))

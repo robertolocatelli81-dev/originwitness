@@ -41,13 +41,23 @@ Tutto ciò che segue è un rifiuto, non un esito:
 - `EXISTING_USABLE` con stato `REJECTED`, `WITHDRAWN` o `CANCELLED`, che lo schema chiama non utilizzabili; `NON_EXISTENT` con uno stato;
 - `NON_EXISTENT` quando la scheda non ha l'impronta del numero di verifica: il sistema lo dice della **coppia** dei due numeri, e
   l'errore potrebbe essere nel secondo;
-- una verifica fatta più di un giorno prima della data di presentazione scritta nella scheda.
+- una verifica fatta più di un giorno prima della data di presentazione scritta nella scheda;
+- una risposta (o, nell'elenco, la voce) con una data di più di un giorno dopo l'istante in cui è detta salvata;
+- nell'elenco, una seconda voce con lo stesso numero scritto con spazi o con altre maiuscole.
 
 | `esito` | verifica | elenco |
 |---|---|---|
 | `utilizzabile` | `EXISTING_USABLE` | stato `AVAILABLE` o `ARCHIVED` (gli stati ammessi per una DDS richiamata da un'altra, pagina «Validation Rules») |
 | `non_utilizzabile` | `EXISTING_NON_USABLE` | ogni altro stato dello schema |
 | `inesistente` | `NON_EXISTENT` | mai: un numero che non c'è nell'elenco è un rifiuto, l'elenco porta solo le dichiarazioni di chi chiede |
+
+La regola dell'elenco è **nostra**, non una frase del sistema: l'elenco porta lo stato, non un giudizio. Abbiamo preso i due stati
+che la pagina «Validation Rules» ammette per una DDS richiamata; la pagina dell'API V4 (`submitDds`) è più stretta («Blocked if any
+referenced statement is not in available status»), quindi una `ARCHIVED` qui è `utilizzabile` e là non si potrebbe richiamare. Dall'altra
+parte `GROUPED` è lo stato normale di una dichiarazione già richiamata da un'altra, e `SUBMITTED` di una appena presentata: qui
+danno `non_utilizzabile`, che vuol dire «oggi non richiamabile», non «ritirata». Nella verifica invece decide il sistema: con
+`EXISTING_USABLE` rifiutiamo solo i tre stati che lo schema chiama non utilizzabili, e uno stato come `GROUPED` resta `utilizzabile`.
+I due rami possono quindi dare esiti diversi sullo stesso stato; la ricevuta porta sempre lo `stato` com'è scritto.
 
 ## 4. La ricevuta
 

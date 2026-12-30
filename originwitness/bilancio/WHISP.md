@@ -33,18 +33,19 @@ Solo le mappe della foresta nel 2020 di cui i diritti sono chiari. La citazione 
 | colonna | mappa | licenza | copertura |
 |---|---|---|---|
 | `EUFO_2020` | JRC, copertura forestale 2020, V4 | uso libero nel catalogo; EUPL v1.2 nella scheda JRC | mondo |
-| `GLAD_Primary` | Università del Maryland, foresta tropicale umida primaria | uso libero | tropici umidi; solo foresta **primaria** |
-| `GFC_TC_2020` | Hansen e altri v1.13, copertura arborea ≥ 10 % | CC BY 4.0 | mondo; alberi, anche piantagioni |
-| `ESA_TC_2020` | ESA WorldCover 2020 v100, classe alberi | CC BY 4.0 | mondo; alberi, anche piantagioni |
+| `GLAD_Primary` | Università del Maryland, foresta tropicale umida primaria del 2001, meno le perdite 2001-2020 di Hansen e altri v1.13 | uso libero; le perdite CC BY 4.0 | tropici umidi; solo foresta **primaria** |
+| `GFC_TC_2020` | Hansen e altri v1.13, copertura arborea del 2000 sopra il 10 %, meno le perdite 2001-2020 | CC BY 4.0 | mondo; alberi, anche piantagioni |
+| `ESA_TC_2020` | ESA WorldCover 2020 v100, classi alberi (10) e mangrovie (95) | CC BY 4.0 | mondo; alberi, anche piantagioni |
 | `Forest_FDaP` | Google per la Forest Data Partnership | CC BY 4.0 | mondo |
-| `nBR_MapBiomas_col10_forest_Brazil_2020` | MapBiomas, collezione 10 | CC BY 4.0 | Brasile |
+| `nBR_MapBiomas_col10_forest_Brazil_2020` | MapBiomas, collezione 10 | CC BY 4.0 (dal sito MapBiomas: la collezione 10 non ha una scheda sua nel catalogo) | Brasile |
 | `nCI_Forest_bnetd_2020` | BNETD | CC BY 4.0 | Costa d'Avorio |
 
 **Non lette, perché i diritti non sono chiari** (se il file le ha, l'esito le nomina in `non_lette` senza il valore):
 `TMF_undist` (non è nel catalogo e il sito JRC è sospeso fino al 4 gennaio), `ForTy_forest_2020` (nella scheda l'attribuzione è
 un segnaposto), le colonne `nBR_INPE_*` e `nBR_BFS_*`, `nCO_ideam_forest_2020` e `nCM_Treecover_2020` (nessuna licenza trovata).
 
-Ogni altra colonna (colture, disturbi, indicatori, rischio, identificativi) è nominata in `altre_colonne`, mai riportata.
+Ogni altra colonna (colture, disturbi, indicatori, rischio, identificativi, e le altre mappe della foresta che Whisp porta e che qui
+non abbiamo esaminato, come `IFL_2020` o `GFT_primary`) è nominata in `altre_colonne`, mai riportata: `accordo` non ne tiene conto.
 
 ## 4. Esito
 
@@ -55,13 +56,15 @@ Per ogni appezzamento, in `mappe`, il `valore` com'è scritto, la `quota` dell'a
 | `foresta` | oltre il 10 % dell'appezzamento (la soglia di Whisp); per un punto, qualunque valore sopra zero |
 | `poca` | sopra zero, fino al 10 % |
 | `nessuna` | zero |
-| `non_dice` | `GLAD_Primary` fino al 10 % (l'assenza di foresta primaria non è assenza di foresta); una mappa nazionale a zero se il file non dice il paese |
+| `non_dice` | `GLAD_Primary` fino al 10 % (l'assenza di foresta primaria non è assenza di foresta); una mappa nazionale a zero se il file non dice il paese (anche `not found` e `Unknown`, che Whisp scrive fuori dai confini) |
 | `fuori_copertura` | una mappa nazionale a zero o senza valore in un altro paese |
 | `senza_dato` | il valore è `null` o la colonna non c'è |
 | `non_disponibile` | Whisp scrive che la mappa non si è potuta leggere |
 
 `accordo`: `in_disaccordo` se almeno una mappa dice `foresta` e almeno una `poca` o `nessuna`; `concordi` se almeno due si
-pronunciano e nessuna contraddice; `una_sola` o `nessuna` se si pronuncia una mappa o nessuna. «Concordi» non vuol dire «in regola»:
+pronunciano, nessuna contraddice e nessuna delle cinque mappe mondiali è `senza_dato` o `non_disponibile`; `incompleto` se manca
+una di quelle cinque (chi toglie una colonna dal file non ottiene «concordi»); `una_sola` o `nessuna` se si pronuncia una mappa o
+nessuna. Le quote sono calcolate sull'`Area` scritta nel file, che non è confrontata con il poligono. «Concordi» non vuol dire «in regola»:
 possono dire tutte foresta. Le mappe hanno definizioni diverse (foresta, alberi, foresta primaria): un disaccordo può venire da lì.
 `accordi` conta gli appezzamenti per ogni voce.
 
