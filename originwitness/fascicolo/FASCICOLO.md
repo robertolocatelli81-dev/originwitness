@@ -1,4 +1,7 @@
-# Fascicolo del fornitore — `originwitness-fascicolo/0.2`
+# Fascicolo del fornitore — `originwitness-fascicolo/0.3`
+
+La versione 0.3 (30/12/2026) aggiunge la risposta del sistema UE sul numero di una dichiarazione: senza, nessuna attestazione
+retta da un numero è più positiva. Un file 0.2 è un rifiuto: si verifica con la versione 0.2.0 di questo progetto.
 
 Un solo file che risponde a una domanda: **che cosa risultava di questa impresa il giorno X, secondo ciò che il registro
 sapeva all'istante Y, con quali allegati, e che cosa ha una scheda di conservazione e che cosa è solo dichiarato da una persona**. Lo prepara chi tiene il registro dei fornitori (`originwitness/base/registro.py`) e lo
@@ -11,13 +14,13 @@ JSON in forma canonica RFC 8785 (JCS), UTF-8, al più 256 MiB. Oggetto chiuso: e
 
 | chiave | contenuto |
 |---|---|
-| `formato` | `"originwitness-fascicolo/0.2"` |
+| `formato` | `"originwitness-fascicolo/0.3"` |
 | `impresa` | `{"schema", "valore"}` come nel registro (LEI, PIVA_IT, EORI, GLN, IVA_UE, EUID) |
 | `valido_al` | il giorno di cui si chiede, `AAAA-MM-GG` |
 | `registrato_entro` | fin dove si legge il registro, `AAAA-MM-GGThh:mm:ssZ` (in mancanza: l'ultimo evento del registro) |
 | `registro` | `{"sha256", "eventi", "ultimo_hash"}` del file del registro da cui il fascicolo è tratto |
 | `eventi` | gli eventi dell'impresa registrati entro `registrato_entro`, identici alle righe del registro |
-| `attestazioni` | quelle valide il giorno `valido_al` (lettura di `registro.stato_al`), ciascuna con `esito` (§2.3), `dichiarante` e `dichiarato_il`, `fonte_sha256`, `prova` e `controllo` |
+| `attestazioni` | quelle valide il giorno `valido_al` (lettura di `registro.stato_al`), ciascuna con `esito` (§2.3), `dichiarante` e `dichiarato_il`, `fonte_sha256`, `prova`, `controllo` e `risposta` (§2.2, o `null`) |
 | `per_tipo` | per ognuno dei tipi del registro (`white_list`, `dds_eudr`, `protocollo_legalita`, `documento`) un esito della lista chiusa di §2.4 |
 | `prove` | `{sha256: {"tipo", "contenuto"}}`: i file delle fonti allegati, ciascuno al più 64 MiB; `tipo` è uno dei due di §2.1, `contenuto` è base64 |
 
@@ -26,7 +29,8 @@ Un tipo di attestazione, un tipo di allegato, un ruolo o un esito fuori dalle li
 ## 2. Prove
 
 Si allega una prova solo se è la fonte di un'attestazione valida quel giorno (stessa SHA-256 di `fonte_sha256`); una
-prova che nessuna attestazione chiede, o ripetuta, è un rifiuto.
+prova che nessuna attestazione chiede, o ripetuta, è un rifiuto. Fa eccezione la risposta TRACES (§2.2), che si allega accanto
+alla scheda di cui parla.
 
 ### 2.1 Il tipo di un allegato si dichiara
 
@@ -43,37 +47,53 @@ Chi allega dichiara che cos'è l'allegato. Il programma non lo indovina dal cont
 |---|---|---|
 | `white_list_ricevuta` | `originwitness-white-list-ricevuta/0.2` | un'attestazione `white_list`; `non_stabilito` non sostiene niente, `assente_dichiarata` non sostiene un esito positivo |
 | `scheda_conservazione` | `originwitness-conservazione/0.1` | `dds_eudr` se è di una DDS o di una dichiarazione semplificata; `documento` in ogni caso |
+| — | `originwitness-risposta-traces/0.1` | nessuna attestazione da sola: dice che cosa ha risposto il sistema UE sul numero di una scheda allegata |
+
+La ricevuta della risposta (`originwitness/bilancio/RISPOSTA_TRACES.md`) si allega come le altre e nomina l'impronta della sua scheda.
+È un rifiuto se la scheda non è allegata a un'attestazione valida quel giorno, se non ne ripete il numero, se è la
+seconda sulla stessa scheda, o se un'attestazione la cita come fonte. L'attestazione che cita la scheda ne porta la SHA-256
+in `risposta`. La risposta può essere arrivata dopo l'attestazione; la sua data è nella ricevuta e non si confronta con
+`valido_al`: la legge chi controlla.
 
 La dichiarazione di una ricevuta white list (`dichiarato.il`) non può essere dopo l'istante in cui l'attestazione entra
 nel registro. Un `documento_esterno` ha `"controllo": "solo_impronta"`; un'attestazione senza file ha
 `"prova": "non_allegata"` e `"controllo": null`.
 
-### 2.3 Con scheda, dichiarato, non documentato
+### 2.3 Con risposta, con scheda, dichiarato, non documentato
 
 Un'attestazione entra nel registro perché una persona la scrive: `dichiarante` è il suo ruolo (lista chiusa in
 `base/registro.py`, mai un nome) e `dichiarato_il` l'istante della registrazione. L'allegato dice quanto vale:
 
 | `esito` | quando |
 |---|---|
-| `positivo_con_scheda` | esito positivo retto da una `scheda_conservazione` valida |
-| `positivo_dichiarato` | esito positivo di una persona, con il file conservato: un `documento_esterno`, o una ricevuta white list (che cosa dice l'elenco lo ha dichiarato chi lo ha letto) |
+| `positivo_con_risposta` | esito positivo retto da una scheda con un numero del sistema UE e dalla ricevuta di una risposta `utilizzabile` su quel numero |
+| `positivo_con_scheda` | esito positivo retto da una `scheda_conservazione` valida che non ha un numero del sistema (informazioni degli artt. 9 e 5) |
+| `numero_dichiarato_non_confermato` | una scheda con un numero del sistema UE senza la risposta, o una `dds_eudr` retta da un `documento_esterno` (che non si legge): il numero lo dice l'operatore, nessuno lo ha confermato. **Non è un esito positivo** |
+| `numero_non_utilizzabile` | la risposta allegata dice che la dichiarazione esiste ma non è utilizzabile (ritirata, rifiutata…): **non è un esito positivo** |
+| `numero_inesistente` | la risposta allegata dice che nessuna dichiarazione ha quei due numeri: **non è un esito positivo** |
+| `positivo_dichiarato` | esito positivo di una persona su un tipo diverso da `dds_eudr`, con il file conservato: un `documento_esterno`, o una ricevuta white list (che cosa dice l'elenco lo ha dichiarato chi lo ha letto) |
 | `non_documentato` | la persona ha registrato un esito positivo ma il file non è allegato: **non è un esito positivo** |
 | `negativo_dichiarato` | esito negativo, con il file |
 | `negativo_non_documentato` | esito negativo, senza il file: resta negativo |
 
-Un PDF di un protocollo di legalità, o l'XML o il PDF di una DDS, reggono quindi `positivo_dichiarato`, mai `positivo_con_scheda`.
+Un PDF di un protocollo di legalità regge quindi `positivo_dichiarato`; l'XML o il PDF di una DDS `numero_dichiarato_non_confermato`.
+Un'attestazione negativa resta negativa, con o senza risposta.
+
+**Che cosa vuol dire «con risposta», e che cosa no.** Qualcuno ha salvato una risposta del sistema UE che dice utilizzabile la
+dichiarazione con quel numero. La risposta non è firmata: vale quanto chi l'ha salvata. Chi ha una risposta sfavorevole può
+non allegarla: l'esito è allora `numero_dichiarato_non_confermato`. Chi controlla e ha i due numeri può interrogare il sistema da sé.
 
 **Che cosa vuol dire «con scheda», e che cosa no.** La ricevuta è di questo progetto, è intera e supera i controlli del suo
-modulo: c'è una scheda che lega l'impronta di un file, una data e il termine di conservazione. Non prova che la DDS
-esista nel sistema dell'Unione, che i numeri scritti nella scheda siano quelli dati dal sistema (li scrive l'operatore),
-né che la scheda sia di questa impresa: la scheda non ne porta l'identificativo.
+modulo: c'è una scheda che lega l'impronta di un file, una data e il termine di conservazione. Non prova
+che la scheda sia di questa impresa: la scheda non ne porta l'identificativo.
 
 ### 2.4 Esito per tipo
 
 - `mancante`: nessuna attestazione di quel tipo vale quel giorno;
 - se almeno una è negativa: `negativo_dichiarato` se almeno una delle negative ha il file, altrimenti
   `negativo_non_documentato`;
-- altrimenti il più debole degli esiti: `non_documentato`, poi `positivo_dichiarato`, poi `positivo_con_scheda`. Una prova
+- altrimenti il più debole degli esiti, in quest'ordine: `numero_inesistente`, `numero_non_utilizzabile`, `non_documentato`,
+  `numero_dichiarato_non_confermato`, `positivo_dichiarato`, `positivo_con_scheda`, `positivo_con_risposta`. Una prova
   allegata per un'attestazione non copre un'altra che non ce l'ha.
 
 Il fascicolo non dà un giudizio complessivo: quali tipi servono, e se basta una dichiarazione, lo decide chi controlla.
@@ -84,13 +104,15 @@ Una ricevuta «assente» allegata come documento esterno passerebbe per un file 
 `documento_esterno` che, tolti i byte NUL (UTF-16 e UTF-32), i BOM e gli spazi in testa e sciolte le sequenze `\u00XX`
 e `\/`:
 - nomina il formato di una ricevuta di questo progetto (white list, conservazione, equivalenza, protocollo di legalità,
-  OCDS, GFC), in qualunque versione e in qualunque punto; oppure
-- comincia con `{` e una chiave, anche tagliata, di una ricevuta di §2.2, e non è JSON intero: è una ricevuta tagliata.
+  OCDS, GFC, risposta TRACES), in qualunque versione e in qualunque punto; oppure
+- comincia con `{` e una chiave, anche tagliata, di una ricevuta white list o di una scheda, o `avvertenza` (la prima di una
+  risposta TRACES), e non è JSON intero: è una ricevuta tagliata.
 
 Conseguenze: una credenziale o un documento che contiene una nostra ricevuta, o ne nomina il formato, non si allega come
 documento esterno; si allega la ricevuta. Le ricevute di equivalenza, OCDS e GFC e le schede dei protocolli non si allegano
 in questa versione: si allega il documento da cui vengono. Un file compresso o cifrato non si apre: ciò che contiene
-non si vede, e vale comunque al più `positivo_dichiarato`.
+non si vede, e vale comunque al più `positivo_dichiarato`. Il file della risposta TRACES ha in chiaro il numero di verifica
+e il nome di chi ha operato: si allega la ricevuta, non il file.
 
 Che cosa il controllo di una ricevuta white list **non** fa: non confronta la data della lettura con il periodo di validità
 dell'attestazione (una lettura di mesi prima sostiene l'attestazione come una di ieri), e una ricevuta

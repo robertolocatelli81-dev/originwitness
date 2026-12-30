@@ -61,12 +61,13 @@ inside the plot, `pixel_bordo` those the perimeter crosses with their centre out
 | `bilancio.dds` | build an EUDR due diligence statement valid on the official V4 XSD; each HS code checked against Annex I of the consolidated text of 18 September 2026 (Delegated Regulation (EU) 2026/2102, entries applying from 30 December 2027 included) | module docstring |
 | `bilancio.sd` | build the one-time EUDR simplified declaration of a micro or small primary operator (Art. 4a, Annex III) valid on the official SD V4 XSD: geolocation, postal addresses or cadastral identifiers; low-risk country of production; HS code checked against Annex I | module docstring |
 | `bilancio.conserva` | five-year retention record of a DDS and its TRACES numbers | module docstring |
+| `bilancio.risposta_traces` | does the EU system know this declaration number? Reads, offline, the answer the operator saved, compares it with the retention record and makes a receipt | `bilancio/RISPOSTA_TRACES.md` |
 | `bilancio.gs1` | GS1 EUDR RegulatoryNotification (Release P-2; P-3 has the same schema), build and read | `bilancio/GS1.md` |
 | `legalita.white_list`, `legalita.controlla_elenco`, `legalita.dichiara_lettura` | download and keep a prefecture's white list with a receipt (URL, time, hash) and, on request, two timestamps; the program does not read the list: a person does, and the third command records what they saw, as "declared" | `legalita/WHITE_LIST.md` |
 | `legalita.equivalenza`, `legalita.protocolli` | anti-mafia equivalence of a registration (art. 83-bis c.2); legality protocol facts and thresholds | `legalita/PROTOCOLLI.md` |
 | `legalita.ocds` | which tender a CIG belongs to in ANAC's OCDS data, and whether a supplier won it | `legalita/OCDS.md` |
 | `base.registro` | hash-chained, append-only supplier register, readable "as known at" any instant | module docstring |
-| `fascicolo` | one file with everything known about a supplier on a given day, with the evidence; for each kind of statement it says "with a retention record" (a valid one of ours is attached), "declared by a person" (a document or a white-list receipt is kept) or "not documented" | `fascicolo/FASCICOLO.md` |
+| `fascicolo` | one file with everything known about a supplier on a given day, with the evidence; for each kind of statement it says "with an answer of the EU system", "number declared, not confirmed", "with a retention record" (a valid one of ours is attached), "declared by a person" (a document or a white-list receipt is kept) or "not documented" | `fascicolo/FASCICOLO.md` |
 | `vc` | white-list receipt, dossier, retention record, equivalence, protocol and tender record as W3C VC 2.0, `eddsa-jcs-2022` / `eddsa-rdfc-2022`, Bitstring Status List; the command line wants a post-quantum key too (`slhdsa128-*-2024`, `mldsa44-*-2024`, `mldsa65-*-2024`, W3C draft) unless told `--solo-classica` | `vc/USCITE.md` |
 | `ai` | an AI model **proposes** test cases, translations and reviews; it never touches evidence | `ai/AI.md` |
 
@@ -128,11 +129,15 @@ suites, not a W3C certification. Nor is it related to Witness, the in-toto proje
   command checks that the document is the one that was kept, not that the person read it well.
   Automatic reading was removed on 29 December 2026 and is not in the package (`legalita/WHITE_LIST.md`, 2.6).
 - No outcome of a dossier is called "proved". What a person read in a white list is `positivo_dichiarato`, with the role of
-  who declared it and when. The same for any outside document (a protocol PDF, the XML or PDF of a due diligence
-  statement). `positivo_con_scheda` needs a retention record of ours, and says that the record exists and is whole: not that
-  its TRACES numbers are true, nor that the statement is of that supplier. A statement with no file is `non_documentato`.
-  Example: for a statement with reference number `25FRXXXXXXXXXX` written by hand in the retention record, `positivo_con_scheda`
-  is the answer even if that number does not exist.
+  who declared it and when; the same for an outside document such as a protocol PDF. `positivo_con_scheda` needs a retention
+  record of ours, and says that the record exists and is whole, not that it is about that supplier. A statement with no file
+  is `non_documentato`.
+- The reference number of a due diligence statement is written by the operator. In a dossier it is
+  `numero_dichiarato_non_confermato` ("declared, not confirmed"), which is not a positive outcome, until the receipt of an answer
+  of the EU information system is attached. This program does not connect to that system: the operator asks it, saves the
+  answer, and `bilancio.risposta_traces` compares it with the retention record. The answer is not signed: **a saved answer is worth
+  as much as whoever saved it**, and `positivo_con_risposta` says no more than that. The format comes from the published V4
+  schemas and samples, read on 30 December 2026; no real answer has been read.
 - An outside document that contains or names one of our receipts is refused (`fascicolo/FASCICOLO.md`, 2.5). Example: a text
   report that prints the receipt's `originwitness-white-list-ricevuta/0.2` line cannot be attached; attach the receipt. The outputs of
   `ocds`, `equivalenza` and `gfc` and the protocol records cannot be attached in this version: attach the document they come from.

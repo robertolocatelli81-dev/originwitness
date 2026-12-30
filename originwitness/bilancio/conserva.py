@@ -13,6 +13,8 @@ Norma (testo letto sul Cellar l'1/12/2026, con le modifiche del regolamento (UE)
 Perché la copia va tenuta qui: nell'XSD V4 del sistema (letto l'1/12/2026) la lettura della DDS completa via API «is
 no longer supported» (getDdsByIdentifiers risponde sempre NotFoundException), e lo stesso per la dichiarazione
 semplificata. Il sistema restituisce solo la panoramica: ciò che l'operatore ha inviato, lo deve tenere lui.
+Il numero nella scheda lo scrive l'operatore: che il sistema lo conosca lo dice, se c'è, la risposta salvata
+(originwitness/bilancio/RISPOSTA_TRACES.md).
 
 Il numero di verifica è un codice di sicurezza del sistema: nella scheda entra solo la sua impronta HMAC-SHA256 con la
 chiave dell'operatore (come la partita IVA nella white list), mai in chiaro.

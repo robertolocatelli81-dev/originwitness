@@ -11,7 +11,8 @@ from originwitness import fascicolo as F  # noqa: E402
 from originwitness.fascicolo.__main__ import esegui  # noqa: E402
 from originwitness.base import registro as R  # noqa: E402
 from originwitness.base._nucleo.canonical import canonical_json_jcs  # noqa: E402
-from originwitness.bilancio import conserva  # noqa: E402
+from originwitness.bilancio import conserva, risposta_traces as T  # noqa: E402
+import test_risposta_traces as TR  # noqa: E402
 from originwitness.legalita import marca, white_list as W  # noqa: E402
 
 (PIVA, ALTRA), LEI = aiuti.PIVA, aiuti.LEI[0]
@@ -35,6 +36,15 @@ def de(c):
 SCHEDA = canonical_json_jcs(conserva.scheda("dds", b"<SubmitDdsRequest/>", "2026-11-15", "26BE7XTVCZAQ2S",
                                             "SFFCB4Y3", CHIAVE))
 SCHEDA_FORMATO = conserva.FORMATO
+SENZA_NUMERO = canonical_json_jcs(conserva.scheda("informazioni_art9", b"zip", "2026-11-15"))
+
+
+def risposta(scheda=SCHEDA, result="EXISTING_USABLE", status="AVAILABLE", il="2026-12-02T10:00:00Z"):
+    """La ricevuta della risposta del sistema UE sul numero di quella scheda."""
+    return canonical_json_jcs(T.ricevuta(json.loads(scheda), TR.verifica(result, status, "2026-12-01T09:00:00Z"), TR.richiesta(), CHIAVE,
+                                         "operatore", il))
+
+
 PDF = b"%PDF-1.4 protocollo di legalita sintetico"
 WL, PDF_H, SCH = hashlib.sha256(ricevuta()).hexdigest(), hashlib.sha256(PDF).hexdigest(), hashlib.sha256(SCHEDA).hexdigest()
 
@@ -79,7 +89,7 @@ class Crea(unittest.TestCase):
     def test_fascicolo_e_verifica(self):
         corpo = nuovo()
         f = F.verifica(corpo, REG, CHIAVE)
-        self.assertEqual(f["per_tipo"], {"white_list": "positivo_dichiarato", "dds_eudr": "positivo_con_scheda",
+        self.assertEqual(f["per_tipo"], {"white_list": "positivo_dichiarato", "dds_eudr": "numero_dichiarato_non_confermato",
                                          "protocollo_legalita": "negativo_dichiarato", "documento": "non_documentato"})
         self.assertEqual([e["seq"] for e in f["eventi"]], [1, 3, 4, 6, 7, 8])          # mai gli eventi dell'altra
         self.assertEqual({a["seq"]: (a["prova"], a["controllo"]) for a in f["attestazioni"]},
@@ -162,7 +172,7 @@ class Verifica(unittest.TestCase):
         f["attestazioni"].append({"seq": 7, "tipo": "documento", "esito": "non_documentato", "riferimento": "R-1",
                                   "dichiarante": "operatore", "dichiarato_il": "2026-11-30T10:00:07Z",
                                   "valido_dal": "2026-11-01", "valido_fino": "2027-10-31", "fonte_sha256": "b" * 64,
-                                  "prova": "non_allegata", "controllo": None})
+                                  "prova": "non_allegata", "controllo": None, "risposta": None})
         f["attestazioni"].sort(key=lambda a: a["seq"])
         f["per_tipo"]["documento"] = "non_documentato"
         corpo = _rifai(f)
@@ -210,7 +220,8 @@ class Verifica(unittest.TestCase):
                 F.verifica(_rifai(f))
 
     def test_generativo_chiuso(self):
-        base = json.loads(nuovo())
+        base = json.loads(nuovo(prove=(rn(ricevuta()), rn(SCHEDA), rn(risposta()), de(PDF))))
+        self.assertEqual(base["per_tipo"]["dds_eudr"], "positivo_con_risposta")
         strani = [None, True, 0, -1, 1.5, "", "x", [], {}, ["a"], {"a": 1}, "a" * 64, "2026-12-30",
                   "2026-11-30T10:00:01Z", "PIVA_IT", "positivo", "AAAA", *F.PER_TIPO, F.RICEVUTA, F.DOCUMENTO, "documento_inventato"]
         casi = 0
@@ -272,10 +283,11 @@ class Verifica(unittest.TestCase):
             if bytes(b) == corpo:
                 continue
             try:
-                F.verifica(bytes(b))
+                f = F.verifica(bytes(b))
             except F.FascicoloNonValido:
                 continue
-            self.fail("byte mutati accettati")
+            f["registro"]["sha256"] = json.loads(corpo)["registro"]["sha256"]      # senza il registro non si confronta (§3)
+            self.assertEqual(canonical_json_jcs(f), corpo, "byte mutati accettati")
         for x in (b"", b"[]", b"{}", b"\xff", b'{"a":NaN}', b"{" * 100000, corpo + b" ", b" " + corpo, "x"):
             with self.assertRaises(F.FascicoloNonValido, msg=x[:20]):
                 F.verifica(x)
@@ -378,7 +390,8 @@ class Comando(unittest.TestCase):
 ESITI_ATTESI = {("positivo", None): "non_documentato", ("negativo", None): "negativo_non_documentato",
                 ("positivo", "documento"): "positivo_dichiarato", ("negativo", "documento"): "negativo_dichiarato",
                 ("positivo", "ricevuta"): "positivo_dichiarato", ("negativo", "ricevuta"): "negativo_dichiarato",
-                ("positivo", "scheda"): "positivo_con_scheda", ("negativo", "scheda"): "negativo_dichiarato"}
+                ("positivo", "scheda"): "numero_dichiarato_non_confermato", ("negativo", "scheda"): "negativo_dichiarato",
+                ("positivo", "senza_numero"): "positivo_con_scheda", ("negativo", "senza_numero"): "negativo_dichiarato"}
 
 
 def alterate(base):
@@ -442,7 +455,6 @@ class Allegati(unittest.TestCase):
         richiede = canonical_json_jcs(W.ricevuta(URL, b"%PDF", "2026-11-30T10:00:00Z", {}, None, "richiedenti", PIVA, CHIAVE, True,
                                                  "revisore", "2026-11-30T10:00:00Z"))
         semplificata = canonical_json_jcs(conserva.scheda("dichiarazione_semplificata", b"<x/>", "2026-11-15", "ABC123"))
-        art9 = canonical_json_jcs(conserva.scheda("informazioni_art9", b"zip", "2026-11-15"))
         visti = set()
         for tipo in R.TIPI_ATTESTAZIONE:
             for esito in ("positivo", "negativo"):
@@ -450,14 +462,17 @@ class Allegati(unittest.TestCase):
                 ammesse = {("ricevuta", ricevuta()): tipo == "white_list", ("ricevuta", richiede): tipo == "white_list",
                            ("ricevuta", assente): tipo == "white_list" and not positivo, ("ricevuta", non_letta): False,
                            ("scheda", SCHEDA): tipo in ("dds_eudr", "documento"),
-                           ("scheda", semplificata): tipo in ("dds_eudr", "documento"), ("scheda", art9): tipo == "documento",
+                           ("scheda", semplificata): tipo in ("dds_eudr", "documento"), ("senza_numero", SENZA_NUMERO): tipo == "documento",
                            ("documento", PDF): True, ("documento", b"<SubmitDdsRequest/>"): True,
                            ("documento", b"{\\rtf1 testo}"): True, ("documento", b'{"altro":1}'): True,
                            ("documento", b'{"ocid":"x"}\n{"ocid":"y"}\n'): True, ("documento", b'{"url":"https://x.example"}'): True,
                            ("documento", b"\xff\xfe{\0}\0"): True, ("documento", b"{}"): True}
                 for (che, corpo), ok in ammesse.items():
                     r = self.fa(tipo, esito, (de if che == "documento" else rn)(corpo))
-                    self.assertEqual(r, ESITI_ATTESI[esito, che] if ok else None, (tipo, esito, che, corpo[:80]))
+                    atteso = ESITI_ATTESI[esito, che]
+                    if (tipo, esito, che) == ("dds_eudr", "positivo", "documento"):        # l'XML o il PDF di una DDS: un numero non confermato
+                        atteso = "numero_dichiarato_non_confermato"
+                    self.assertEqual(r, atteso if ok else None, (tipo, esito, che, corpo[:80]))
                     visti.add(r)
                     if che == "documento":                                 # un documento non diventa una ricevuta, né il contrario
                         self.assertIsNone(self.fa(tipo, esito, rn(corpo)), corpo[:40])
@@ -466,15 +481,17 @@ class Allegati(unittest.TestCase):
                 self.assertEqual(self.fa(tipo, esito), ESITI_ATTESI[esito, None])
                 self.assertIsNone(self.fa(tipo, esito, de(b"")))
                 visti.add(self.fa(tipo, esito))
-        self.assertEqual(visti, {*F.PER_TIPO, None} - {"mancante"})         # ogni esito della lista chiusa è uscito
+        # ogni esito della lista chiusa è uscito, salvo i tre che vogliono una risposta (test_risposta_e_scheda)
+        self.assertEqual(visti, {*F.PER_TIPO, None} - {"mancante", *F.CON_RISPOSTA.values()})
 
     def test_ogni_alterazione_di_una_ricevuta(self):
         """Generativo: tutti i tipi di attestazione × ogni alterazione di quattro ricevute × i due tipi dichiarabili. Mai
         accettata, né come ricevuta né come documento esterno. Sul codice di prima, che indovinava il tipo dal contenuto,
         una scheda in UTF-16 o tagliata prima del nome del formato passava sotto dds_eudr, documento e protocollo_legalita."""
         casi = 0
-        for base, casa in ((ricevuta(), "white_list"), (ricevuta(trovata=False), "white_list"), (SCHEDA, "dds_eudr")):
-            self.assertEqual(self.fa(casa, "negativo", rn(base)), "negativo_dichiarato")        # controllo: intera passa
+        for base, casa in ((ricevuta(), "white_list"), (ricevuta(trovata=False), "white_list"), (SCHEDA, "dds_eudr"), (risposta(), None)):
+            if casa:
+                self.assertEqual(self.fa(casa, "negativo", rn(base)), "negativo_dichiarato")    # controllo: intera passa
             for nome, corpo in alterate(base):
                 if corpo == base:
                     self.fail(nome)
@@ -525,16 +542,63 @@ class Allegati(unittest.TestCase):
         """un file di altri che non è JSON intero si conserva: conta solo se comincia come una nostra ricevuta"""
         for corpo, ok in ((b'{"pippo', True), (b'{"pippo":1} e altro', True), (b'{"esit":1} e altro', True), (b'{"es', False), (b'{"esito":1} e altro', False)):
             self.assertEqual(self.fa("documento", "positivo", de(corpo)), "positivo_dichiarato" if ok else None, corpo)
+        for corpo, ok in ((b'{"data":1}\n{"data":2}\n', True), (b'{"stato":', True), (b'{"avvertenza":"La ris', False), (risposta()[:40], False)):
+            self.assertEqual(self.fa("documento", "positivo", de(corpo)), "positivo_dichiarato" if ok else None, corpo)
+
+    def test_risposta_e_scheda(self):
+        """Il numero di una DDS: senza risposta del sistema UE mai «positivo»; con la risposta, ciò che la risposta dice."""
+        def per_tipo(tipi, prove, esito="positivo"):
+            reg = catena([EVENTI[0], *(att(t, hashlib.sha256(c).hexdigest(), esito) for t, c in tipi)])
+            f = F.verifica(F.crea(reg, "PIVA_IT", PIVA, "2026-12-02", prove), reg)
+            return f["per_tipo"][tipi[0][0]], [a["risposta"] for a in f["attestazioni"]]
+        semplice = canonical_json_jcs(conserva.scheda("dichiarazione_semplificata", b"<x/>", "2026-11-15", "26BE7XTVCZAQ2S"))
+        for tipo in ("dds_eudr", "documento"):
+            for scheda in (SCHEDA, semplice):
+                self.assertEqual(per_tipo([(tipo, scheda)], [rn(scheda)]), ("numero_dichiarato_non_confermato", [None]))
+                for result, status, atteso in (("EXISTING_USABLE", "AVAILABLE", "positivo_con_risposta"),
+                                               ("EXISTING_NON_USABLE", "WITHDRAWN", "numero_non_utilizzabile"),
+                                               ("NON_EXISTENT", None, "numero_inesistente")):
+                    if scheda is semplice and status is None:
+                        continue                                # senza numero di verifica in scheda è un rifiuto (RISPOSTA_TRACES.md §3)
+                    r = risposta(scheda, result, status)
+                    h = hashlib.sha256(r).hexdigest()
+                    self.assertEqual(per_tipo([(tipo, scheda)], [rn(scheda), rn(r)]), (atteso, [h]))
+                    self.assertEqual(per_tipo([(tipo, scheda)], [rn(r), rn(scheda)], "negativo"), ("negativo_dichiarato", [h]))
+        due = [("dds_eudr", SCHEDA), ("dds_eudr", semplice)]                                 # la risposta dell'una non copre l'altra
+        self.assertEqual(per_tipo(due, [rn(SCHEDA), rn(risposta()), rn(semplice)])[0], "numero_dichiarato_non_confermato")
+        self.assertEqual(per_tipo(due, [rn(SCHEDA), rn(risposta()), rn(semplice), rn(risposta(semplice))])[0], "positivo_con_risposta")
+        inesistente = risposta(result="NON_EXISTENT", status=None)
+        self.assertEqual(per_tipo(due, [rn(SCHEDA), rn(inesistente), rn(semplice), rn(risposta(semplice))])[0], "numero_inesistente")
+        for motivo, tipi, prove in (
+                ("due risposte", due[:1], [rn(SCHEDA), rn(risposta()), rn(inesistente)]),
+                ("scheda che non è allegata", due[:1], [rn(risposta())]),
+                ("scheda che non è allegata", due[:1], [rn(SCHEDA), rn(risposta(semplice))]),
+                ("non è la fonte di un'attestazione", [("dds_eudr", risposta())], [rn(risposta())]),
+                ("nomina il formato", [("dds_eudr", risposta())], [de(risposta())])):
+            with self.assertRaisesRegex(F.FascicoloNonValido, motivo):
+                per_tipo(tipi, prove)
+        # una ricevuta scritta a mano che non va con la scheda: numero di un'altra, verifica che la scheda non ha
+        for cambia, motivo in (({"riferimento": "26BEZZZZZZZZZZ"}, "riferimento"), ({"verifica": "non_in_scheda"}, "verifica"),
+                               ({"data": "2026-11-01T00:00:00Z"}, "prima della presentazione"), ({"esito": "inesistente"}, "non vanno insieme")):
+            storta = canonical_json_jcs(dict(json.loads(risposta()), **cambia))
+            with self.assertRaisesRegex(F.FascicoloNonValido, motivo):
+                per_tipo(due[:1], [rn(SCHEDA), rn(storta)])
+
+    def test_formato_di_prima(self):
+        f = json.loads(nuovo())
+        f["formato"] = "originwitness-fascicolo/0.2"
+        with self.assertRaisesRegex(F.FascicoloNonValido, "con la versione 0.2.0"):
+            F.verifica(canonical_json_jcs(f))
 
     def test_il_piu_debole_e_la_negativa(self):
-        doc = [att("documento", hashlib.sha256(c).hexdigest(), e) for c, e in ((SCHEDA, "positivo"), (PDF, "positivo"), (b"n", "negativo"))]
+        doc = [att("documento", hashlib.sha256(c).hexdigest(), e) for c, e in ((SENZA_NUMERO, "positivo"), (PDF, "positivo"), (b"n", "negativo"))]
 
         def per_tipo(eventi, prove):
             return F.verifica(F.crea(catena([EVENTI[0], *eventi]), "PIVA_IT", PIVA, "2026-12-02", prove))["per_tipo"]["documento"]
-        self.assertEqual(per_tipo(doc[:1], [rn(SCHEDA)]), "positivo_con_scheda")
-        self.assertEqual(per_tipo(doc[:2], [rn(SCHEDA), de(PDF)]), "positivo_dichiarato")
-        self.assertEqual(per_tipo(doc[:2], [rn(SCHEDA)]), "non_documentato")             # la prova dell'una non copre l'altra
-        self.assertEqual(per_tipo(doc, [rn(SCHEDA), de(PDF)]), "negativo_non_documentato")
+        self.assertEqual(per_tipo(doc[:1], [rn(SENZA_NUMERO)]), "positivo_con_scheda")
+        self.assertEqual(per_tipo(doc[:2], [rn(SENZA_NUMERO), de(PDF)]), "positivo_dichiarato")
+        self.assertEqual(per_tipo(doc[:2], [rn(SENZA_NUMERO)]), "non_documentato")             # la prova dell'una non copre l'altra
+        self.assertEqual(per_tipo(doc, [rn(SENZA_NUMERO), de(PDF)]), "negativo_non_documentato")
         self.assertEqual(per_tipo(doc, [de(b"n")]), "negativo_dichiarato")
         self.assertEqual(per_tipo([*doc, att("documento", "b" * 64, "negativo")], [de(b"n")]), "negativo_dichiarato")
         self.assertEqual(per_tipo([], []), "mancante")

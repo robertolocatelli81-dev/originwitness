@@ -16,7 +16,8 @@ insieme (dal 29/12/2026; con la sola Ed25519 si firma scrivendo `--solo-classica
 
 **Da dove viene un esito.** Un soggetto non dice mai un esito senza dire da dove viene. L'`esito` di una ricevuta white
 list e di un'equivalenza finisce in `_dichiarata` (una persona ha letto l'elenco) o è `non_stabilito`; ogni voce di `perTipo`
-è una della lista chiusa di FASCICOLO.md §2.4 (`positivo_con_scheda`, `positivo_dichiarato`, `non_documentato`,
+è una della lista chiusa di FASCICOLO.md §2.4 (`positivo_con_risposta`, `positivo_con_scheda`, `positivo_dichiarato`,
+`numero_dichiarato_non_confermato`, `numero_non_utilizzabile`, `numero_inesistente`, `non_documentato`,
 `negativo_dichiarato`, `negativo_non_documentato`, `mancante`). La firma dell'emittente non cambia un «dichiarato» in un
 «provato».
 

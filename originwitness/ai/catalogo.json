@@ -13,9 +13,21 @@
   "white_list.non_verificato": {"stato": "proposta", "approvato_da": null, "testi": {
    "it": "Nessuna persona ha letto l'elenco, la lettura è troppo vecchia o due letture discordano: nessun esito, va chiesto alla prefettura.",
    "en": "Nobody has read the list, the reading is too old or two readings disagree: no result; ask the prefecture."}},
+  "per_tipo.positivo_con_risposta": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Nessuna attestazione negativa quel giorno, e ogni numero di dichiarazione ha allegata la ricevuta di una risposta del sistema UE che la dice utilizzabile: la risposta non è firmata e vale quanto chi l'ha salvata.",
+   "en": "No negative attestation on that day, and every declaration number has the receipt of an answer of the EU system calling it usable: the answer is not signed and is worth as much as whoever saved it."}},
+  "per_tipo.numero_dichiarato_non_confermato": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "Il numero della dichiarazione lo scrive l'operatore e nessuna risposta del sistema UE allegata lo conferma: non è un esito positivo.",
+   "en": "The operator wrote the declaration number and no attached answer of the EU system confirms it: it is not a positive outcome."}},
+  "per_tipo.numero_non_utilizzabile": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "La risposta allegata del sistema UE dice che la dichiarazione esiste ma non è utilizzabile: non è un esito positivo.",
+   "en": "The attached answer of the EU system says that the declaration exists but is not usable: it is not a positive outcome."}},
+  "per_tipo.numero_inesistente": {"stato": "proposta", "approvato_da": null, "testi": {
+   "it": "La risposta allegata del sistema UE dice che nessuna dichiarazione ha quel numero di riferimento e quel numero di verifica: non è un esito positivo.",
+   "en": "The attached answer of the EU system says that no declaration has that reference number and that verification number: it is not a positive outcome."}},
   "per_tipo.positivo_con_scheda": {"stato": "proposta", "approvato_da": null, "testi": {
-   "it": "Nessuna attestazione negativa quel giorno, e ogni attestazione positiva ha allegata una scheda di conservazione valida di questo programma: la scheda la scrive chi la presenta.",
-   "en": "No negative attestation on that day, and every positive one has a valid retention record of this program attached: whoever presents it writes it."}},
+   "it": "Nessuna attestazione negativa quel giorno, e ogni attestazione positiva ha allegata una scheda di conservazione valida di questo programma, senza un numero del sistema UE: la scheda la scrive chi la presenta.",
+   "en": "No negative attestation on that day, and every positive one has a valid retention record of this program attached, with no number of the EU system: whoever presents it writes it."}},
   "per_tipo.positivo_dichiarato": {"stato": "proposta", "approvato_da": null, "testi": {
    "it": "Nessuna attestazione negativa quel giorno; una persona dichiara l'esito positivo e il file è conservato, ma il programma non lo prova.",
    "en": "No negative attestation on that day; a person declares the positive outcome and the file is kept, but the program does not prove it."}},

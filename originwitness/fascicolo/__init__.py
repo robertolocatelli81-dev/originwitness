@@ -1,5 +1,5 @@
 """Fascicolo del fornitore: che cosa risultava di un'impresa a una data, secondo il registro, con le prove.
-Specifica: originwitness/fascicolo/FASCICOLO.md (originwitness-fascicolo/0.2)."""
+Specifica: originwitness/fascicolo/FASCICOLO.md (originwitness-fascicolo/0.3)."""
 import base64
 import binascii
 import hashlib
@@ -9,27 +9,31 @@ import re
 from originwitness.base import registro as R
 from originwitness.base._nucleo.canonical import canonical_json_jcs
 from originwitness.base._nucleo.jsonio import JsonRefused, json_loads_bounded, json_loads_strict
-from originwitness.bilancio import conserva, gfc
+from originwitness.bilancio import conserva, gfc, risposta_traces
 from originwitness.legalita import equivalenza, ocds, protocolli, white_list
 
-FORMATO = "originwitness-fascicolo/0.2"
+FORMATO = "originwitness-fascicolo/0.3"
 CHIAVI = {"formato", "impresa", "valido_al", "registrato_entro", "registro", "eventi", "attestazioni", "per_tipo",
           "prove"}
 MAX_FASCICOLO = 256 * 1024 * 1024
 MAX_PROVA = 64 * 1024 * 1024
 ESA = re.compile(r"[0-9a-f]{64}")
 RICEVUTA, DOCUMENTO = "ricevuta_nostra", "documento_esterno"      # che cos'è un allegato: lo dichiara chi lo allega
-RICEVUTE = {white_list.FORMATO: white_list, conserva.FORMATO: conserva}
+RICEVUTE = {white_list.FORMATO: white_list, conserva.FORMATO: conserva, risposta_traces.FORMATO: risposta_traces}
 # esito di una positiva, dal più debole; per_tipo prende il più debole (FASCICOLO.md, 2.3 e 2.4)
-POSITIVI = ("non_documentato", "positivo_dichiarato", "positivo_con_scheda")
+POSITIVI = ("numero_inesistente", "numero_non_utilizzabile", "non_documentato", "numero_dichiarato_non_confermato",
+            "positivo_dichiarato", "positivo_con_scheda", "positivo_con_risposta")
+CON_RISPOSTA = {risposta_traces.UTILIZZABILE: "positivo_con_risposta", risposta_traces.NON_UTILIZZABILE: "numero_non_utilizzabile",
+                risposta_traces.INESISTENTE: "numero_inesistente"}
 NEGATIVI = ("negativo_non_documentato", "negativo_dichiarato")
 PER_TIPO = (*POSITIVI, *NEGATIVI, "mancante")
 # un documento esterno non è una nostra ricevuta (FASCICOLO.md, 2.5): i nomi dei formati, in qualunque versione, e le chiavi
 # con cui comincia una ricevuta tagliata prima del nome
 NOMI = re.compile(b"|".join(re.escape(m.FORMATO.partition("/")[0].encode()) + rb"/[0-9]"
-                            for m in (white_list, conserva, equivalenza, protocolli, ocds, gfc)))
+                            for m in (white_list, conserva, equivalenza, protocolli, ocds, gfc, risposta_traces)))
 PRIMA_CHIAVE = re.compile(rb'\{[ \t\r\n]*(?:"([a-z0-9_]*)("|\Z)|\Z)')
-CHIAVI_RICEVUTE = {k.encode() for m in RICEVUTE.values() for k in m.CHIAVI}
+# della risposta TRACES solo la prima in ordine canonico: «data» o «stato» aprono anche file di altri
+CHIAVI_RICEVUTE = {k.encode() for k in white_list.CHIAVI | conserva.CHIAVI | {min(risposta_traces.CHIAVI)}}
 
 
 class FascicoloNonValido(ValueError):
@@ -53,7 +57,7 @@ def _ricevuta(corpo, dove):
         raise FascicoloNonValido(f"{dove}: {nome} non in forma canonica JCS")
     try:
         return RICEVUTE[nome].controlla(o)
-    except (white_list.RicevutaNonValida, conserva.SchedaNonValida) as e:
+    except (white_list.RicevutaNonValida, conserva.SchedaNonValida, risposta_traces.RispostaNonValida) as e:
         raise FascicoloNonValido(f"{dove}: {nome} non valida: {e}") from None
 
 
@@ -76,13 +80,15 @@ def _documento(corpo, dove):
                                      "tagliato?") from None
 
 
-def _esito(a, tipo, o):
-    """(controllo, esito) dell'attestazione `a` con l'allegato di quel tipo (None: non allegato); `o`: la ricevuta letta."""
+def _esito(a, tipo, o, risposta=None):
+    """(controllo, esito) dell'attestazione `a` con l'allegato di quel tipo (None: non allegato); `o`: la ricevuta letta;
+    `risposta`: la ricevuta della risposta del sistema UE sul numero della scheda `o`, se è allegata."""
     positivo = a["esito"] == "positivo_dichiarato"
     if tipo is None:
-        return None, POSITIVI[0] if positivo else NEGATIVI[0]
+        return None, "non_documentato" if positivo else NEGATIVI[0]
     if tipo == DOCUMENTO:
-        return "solo_impronta", a["esito"]
+        # una DDS o una SD ha un numero del sistema, e un file che non si legge non lo conferma
+        return "solo_impronta", "numero_dichiarato_non_confermato" if positivo and a["tipo"] == "dds_eudr" else a["esito"]
     dove = f"prova {a['fonte_sha256'][:12]}… (seq {a['seq']})"
     if o["formato"] == white_list.FORMATO:
         if a["tipo"] != "white_list":
@@ -92,23 +98,56 @@ def _esito(a, tipo, o):
         if o["dichiarato"]["il"] > a["dichiarato_il"]:
             raise FascicoloNonValido(f"{dove}: la ricevuta è dichiarata dopo l'attestazione che la cita")
         return "white_list_ricevuta", a["esito"]      # che cosa dice l'elenco lo dichiara una persona
+    if o["formato"] == risposta_traces.FORMATO:
+        raise FascicoloNonValido(f"{dove}: la ricevuta di una risposta si allega accanto alla sua scheda: non è la fonte di "
+                                 "un'attestazione")
     if a["tipo"] != "documento" and not (a["tipo"] == "dds_eudr" and o["tipo"] in ("dds", "dichiarazione_semplificata")):
         raise FascicoloNonValido(f"{dove}: una scheda di conservazione sostiene documento, e dds_eudr se è di una DDS o di una "
                                  "dichiarazione semplificata")
-    return "scheda_conservazione", POSITIVI[2] if positivo else a["esito"]
+    if not positivo:
+        return "scheda_conservazione", a["esito"]
+    if o["riferimento"] is None:
+        return "scheda_conservazione", "positivo_con_scheda"
+    return "scheda_conservazione", CON_RISPOSTA[risposta["esito"]] if risposta else "numero_dichiarato_non_confermato"
+
+
+def _risposte(prove, fonti, lette):
+    """{sha256 della scheda: (sha256 della ricevuta, ricevuta)} delle risposte allegate: una per scheda, e la scheda c'è."""
+    out = {}
+    for h, (tipo, corpo) in sorted(prove.items()):
+        if tipo != RICEVUTA or h in fonti:
+            continue
+        o = _ricevuta(corpo, f"prova {h[:12]}…")
+        if o["formato"] != risposta_traces.FORMATO:
+            continue                      # la rifiuta _costruisci: non è la fonte di niente
+        s = o["scheda_sha256"]
+        if s not in fonti or prove.get(s, (None,))[0] != RICEVUTA:
+            raise FascicoloNonValido(f"prova {h[:12]}…: risposta su una scheda che non è allegata a un'attestazione valida quel giorno")
+        if s in out:
+            raise FascicoloNonValido(f"prova {h[:12]}…: due risposte sulla stessa scheda")
+        lette[h], scheda = o, _ricevuta(prove[s][1], f"prova {s[:12]}…")
+        try:
+            risposta_traces.della_scheda(o, conserva.controlla(scheda))
+        except (risposta_traces.RispostaNonValida, conserva.SchedaNonValida) as e:
+            raise FascicoloNonValido(f"prova {h[:12]}…: {e}") from None
+        out[s] = h, o
+    return out
 
 
 def _costruisci(impresa, valido_al, entro, info, eventi, prove):
     """Il fascicolo dagli eventi dell'impresa (già controllati) e dalle prove {sha256: (tipo, bytes)}."""
     per_seq = {e["seq"]: e for e in eventi}
     attestazioni, lette = [], {}      # ogni prova si legge una volta, non una per attestazione che la cita
-    for a in R.stato_al(eventi, impresa["schema"], impresa["valore"], valido_al, entro):
+    valide = R.stato_al(eventi, impresa["schema"], impresa["valore"], valido_al, entro)
+    risposte = _risposte(prove, {per_seq[a["seq"]]["fonte_sha256"] for a in valide}, lette)
+    for a in valide:
         h = per_seq[a["seq"]]["fonte_sha256"]
         tipo, corpo = prove.get(h, (None, None))
         if tipo is not None and h not in lette:
             lette[h] = (_ricevuta if tipo == RICEVUTA else _documento)(corpo, f"prova {h[:12]}…")
         a = dict(a, fonte_sha256=h, prova=tipo or "non_allegata")
-        a["controllo"], a["esito"] = _esito(a, tipo, lette.get(h))
+        a["risposta"], risposta = risposte.get(h, (None, None))
+        a["controllo"], a["esito"] = _esito(a, tipo, lette.get(h), risposta)
         attestazioni.append(a)
     for h in sorted(set(prove) - set(lette)):
         raise FascicoloNonValido(f"prova {h[:12]}…: non è la fonte di nessuna attestazione valida il {valido_al}")
@@ -204,7 +243,7 @@ def verifica(corpo, testo_registro=None, chiave=None, controllo=None):
     if not isinstance(f, dict) or set(f) != CHIAVI:
         raise FascicoloNonValido(f"chiavi: esattamente {sorted(CHIAVI)}")
     if f["formato"] != FORMATO:
-        raise FascicoloNonValido(f"formato: {FORMATO}")
+        raise FascicoloNonValido(f"formato: {FORMATO} (uno 0.2 si verifica con la versione 0.2.0 di questo progetto)")
     if canonical_json_jcs(f) != corpo:
         raise FascicoloNonValido("non è nella forma canonica JCS")
     info = f["registro"]
