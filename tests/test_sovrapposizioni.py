@@ -119,10 +119,74 @@ class Sovrapposizioni(unittest.TestCase):
     def test_bordo_nel_riquadro(self):
         q = rett(0, 0, 100, 60)
         for riquadro, atteso in (((0, 0, 100, 60), 320), ((50, 0, 100, 60), 160), ((90, 50, 200, 200), 20), ((10, 10, 20, 20), 0), ((101, 0, 200, 60), 0)):
-            self.assertEqual(S._bordo([q], *riquadro), atteso, riquadro)
+            self.assertEqual(S._bordo([min(u, v) + max(u, v) for u, v in zip(q, q[1:])], *riquadro), atteso, riquadro)
+        self.assertEqual(S._bordo([(0, 0, 100, 50)], 10, 0, 20, 50), 15)                                # di un lato obliquo solo il pezzo
         # una striscia larga un milionesimo è un bordo; larga cinque no
         self.assertEqual(avvisi(rett(0, 0), rett(9_999, 0)), [])
         self.assertEqual(len(avvisi(rett(0, 0), rett(9_995, 0))), 1)
+
+    def test_punta_dentro_un_confine_lungo(self):
+        """Prova planetaria del 30/12/2026: una punta profonda da 5 a 16 metri nel lato obliquo di un terreno grande non era
+        segnalata, perché si contava tutto il lato e non il pezzo accanto alla punta."""
+        def punta(l, d):
+            m, k = l // 2 - d, l // 5
+            return [(0, 0), (l, 0), (0, l), (0, 0)], [(m, m), (l, k), (l, l), (k, l), (m, m)]
+        for l, d in ((10_000, 40), (30_000, 70), (100_000, 130), (100_000, 20)):
+            p, q = punta(l, d)
+            for gira in (lambda a: a, lambda a: [(y, x) for x, y in a], lambda a: [(-x, y) for x, y in a]):
+                self.assertEqual(len(avvisi(gira(p), gira(q))), 1, (l, d))
+        # lungo un meridiano e lungo un parallelo: un dente di 20 x 20 in un confine di 100 000
+        for gira in (lambda a: a, lambda a: [(y, x) for x, y in a]):
+            p = [(0, 0), (1_000, 0), (1_000, 100_000), (0, 100_000), (0, 0)]
+            q = [(1_000, 0), (2_000, 0), (2_000, 100_000), (1_000, 100_000), (1_000, 50_020), (980, 50_020), (980, 50_000), (1_000, 50_000), (1_000, 0)]
+            self.assertEqual(len(avvisi(gira(p), gira(q))), 1)
+
+        # un dente di 20 x 200 in un confine quasi lungo un meridiano: si vede solo fra due paralleli
+        p = [(0, 0), (5_000, 0), (5_300, 100_000), (0, 100_000), (0, 0)]
+        q = [(5_000, 0), (20_000, 0), (20_000, 100_000), (5_300, 100_000), (5_150, 50_200), (5_130, 50_200), (5_130, 50_000), (5_150, 50_000), (5_000, 0)]
+        for gira in (lambda a: a, lambda a: [(y, x) for x, y in a]):
+            self.assertEqual(len(avvisi(*([(10**7 + x, 45 * 10**6 + y) for x, y in gira(a)] for a in (p, q)))), 1)
+
+    def test_dove_le_coordinate_cambiano_segno(self):
+        """Il troncamento va verso lo zero: di qua e di là sposta i due vicini in versi opposti, e la striscia può essere doppia."""
+        # larga 2 milionesimi: lontano dallo zero è troppo per un bordo, a cavallo no
+        self.assertEqual(len(avvisi(rett(10**7, 45 * 10**6), rett(10**7 + 9_998, 45 * 10**6))), 1)
+        self.assertEqual(avvisi(rett(-9_999, 45 * 10**6), rett(-1, 45 * 10**6)), [])
+        self.assertEqual(avvisi(rett(10**7, -5_000), rett(10**7 + 9_998, -5_000)), [])
+        # lo stesso confine, trovato a caso il 31/12/2026: il secondo vicino ha rilevato tre punti in più
+        p = [(0, -14_978), (52_692, 259), (100_000, 18_906), (100_000, 100_000), (0, 100_000), (0, -14_978)]
+        q = [(0, -14_978), (23_696, -8_125), (41_327, -3_026), (52_692, 259), (100_000, 18_906), (100_000, -100_000), (0, -100_000), (0, -14_978)]
+        self.assertEqual(avvisi(p, q), [])
+
+    def test_il_bordo_appena_fuori_dalla_fetta(self):
+        """Lo stesso confine scritto da due vicini, trovato a caso il 31/12/2026: quasi verticale, il lato dell'uno cade nella
+        fetta accanto a quella dove cade la striscia."""
+        c = [(0, -173), (1, -768), (2, -849), (1_504, -1_030), (1_617, -669), (1_975, -869)]
+        d = [(0, -173), (2, -849), (1_504, -1_030), (1_617, -669), (1_820, -783), (1_975, -869)]
+        p, q = c + [(5_000, 5_000), (0, 5_000), c[0]], d + [(5_000, -5_000), (0, -5_000), d[0]]
+        self.assertEqual(avvisi(*([(10**7 + x, 45 * 10**6 + y) for x, y in a] for a in (p, q))), [])
+
+    def test_confini_comuni_troncati(self):
+        """Lo stesso confine, vero in numeri con la virgola, scritto da due vicini che hanno rilevato punti diversi e troncato: mai
+        una sovrapposizione."""
+        rnd, strisce = random.Random(20261231), 0
+        for giro in range(400):
+            lungo = rnd.choice((300, 5_000, 100_000))
+            t = sorted(rnd.random() for _ in range(rnd.randint(1, 12)))
+            vertici = [(lungo * u, lungo * rnd.uniform(-.3, .3)) for u in [0.0, *t, 1.0]]
+            def scrivi():
+                fuori = []
+                for (x0, y0), (x1, y1) in zip(vertici, vertici[1:]):
+                    q = sorted(rnd.random() for _ in range(rnd.randint(0, 4)))
+                    fuori += [(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u) for u in [0.0, *q]]
+                return [(int(x), int(y)) for x, y in fuori + vertici[-1:]]
+            sopra, sotto = scrivi(), scrivi()
+            p, q = sopra + [(lungo, lungo), (0, lungo), sopra[0]], sotto + [(lungo, -lungo), (0, -lungo), sotto[0]]
+            if giro % 2:
+                p, q = ([(y, x) for x, y in a] for a in (p, q))
+            strisce += S._piano(S._tratti(S._lati([p]), S._lati([q]), [0])) >= S.MINIMO_PIANO
+            self.assertEqual(S.cerca([("p", [p]), ("q", [q])], [0]), [], giro)
+        self.assertGreater(strisce, 100)                                                                # controllo: la striscia c'è davvero
 
     def test_contro_l_altro_metodo(self):
         rnd, trovate, nulle = random.Random(20261230), 0, 0
@@ -211,7 +275,7 @@ class Sovrapposizioni(unittest.TestCase):
         self.assertLess(time.process_time() - prima, 120)
 
     def test_i_numeri_scritti_nel_readme(self):
-        """README: «after 3 million comparisons or 1000 pairs». Il tetto vale dal primo oltre, non da quello uguale."""
+        """README: «after 3 million comparisons, 3 million more for the pairs…, or 1000 pairs». Il tetto vale dal primo oltre, non da quello uguale."""
         self.assertEqual((S.MAX_LAVORO, S.MAX_COPPIE), (3_000_000, 1000))
         lavoro = [S.MAX_LAVORO - 1]
         S._conta(lavoro, 1)
@@ -219,6 +283,20 @@ class Sovrapposizioni(unittest.TestCase):
             S._conta(lavoro, 1)
         detto = S.cerca([(str(k), [rett(k, k, 100_000, 100_000)]) for k in range(46)], [0])           # 1035 coppie
         self.assertEqual((len(detto), "oltre 1000 coppie" in detto[-1]), (1001, True))
+
+    def test_le_coppie_dubbie_hanno_il_loro_conto(self):
+        """Una punta in un confine lungo si guarda a fondo dopo le altre: il suo tetto non toglie niente alla prima ricerca."""
+        p, q = [(0, 0), (100_000, 0), (0, 100_000), (0, 0)], [(49_980, 49_980), (100_000, 20_000), (100_000, 100_000), (20_000, 100_000), (49_980, 49_980)]
+        tre = [("p", [p]), ("q", [q]), ("r", [rett(0, 0)])]
+        conto = [0]
+        self.assertEqual([a.split(":")[0] for a in S.cerca(tre, conto)], ["p e r", "p e q"])
+        self.assertGreater(min(conto[0], conto[1][0]), 0)
+        conto = [0]
+        self.assertEqual(len(S.cerca([("p", [rett(0, 0)]), ("r", [rett(5_000, 5_000)])], conto)), 1)
+        self.assertEqual(conto[1], [0])                                                                # non era dubbia
+        detto = S.cerca(tre, [0, [S.MAX_LAVORO]])
+        self.assertEqual((len(detto), detto[0].split(":")[0]), (2, "p e r"))
+        self.assertIn("non completa (oltre 3000000 confronti)", detto[1])
 
     def test_un_conto_solo_per_piu_file(self):
         conto, f = [0], raccolta(rett(0, 0), rett(5_000, 0))

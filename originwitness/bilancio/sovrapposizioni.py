@@ -7,8 +7,10 @@ l'esito è un avviso, mai un rifiuto.
 - Un bordo comune non è una sovrapposizione. Il troncamento sposta ogni vertice di meno di un milionesimo di grado per
   asse (circa 11 cm), quindi due confini uguali con vertici diversi possono accavallarsi di una striscia sottile: si
   segnala solo l'area comune oltre 1 m² e oltre un milionesimo di grado per la lunghezza, nel riquadro comune, del bordo
-  del poligono con meno vertici (somma dei tratti in longitudine e in latitudine: non meno di quella vera).
-  Una sovrapposizione più stretta di così non si distingue da un bordo comune, e non è segnalata.
+  del poligono con meno vertici (somma dei tratti in longitudine e in latitudine: non meno di quella vera). Se sul riquadro
+  intero non è così, basta che lo sia in una sua fetta (metà, quarti, ottavi..., fra due meridiani o fra due paralleli).
+  Una striscia più stretta di così non si distingue da un bordo comune, e non è segnalata. Dove le coordinate cambiano segno
+  (equatore, meridiano zero) il troncamento allontana i due vicini, e la misura è il doppio.
 - Un lato lungo più di 180° di longitudine attraversa l'antimeridiano per la via breve. Se letto così il poligono non si
   chiude (gira intorno a un polo) o si incrocia, non è confrontato e l'avviso lo dice.
 - Il lavoro ha un tetto (MAX_LAVORO, MAX_COPPIE): oltre, l'avviso dice che la ricerca non è completa. I punti, che non
@@ -22,8 +24,9 @@ import math
 from . import geo
 
 GIRO = 360_000_000                       # milionesimi di grado
-MAX_LAVORO = 3_000_000                   # coppie di riquadri e di lati confrontate. Misurato il 30/12/2026 (x86_64, Python 3.11,
-#                                          un core) su tre file ostili che arrivano al tetto: da 2 a 9 secondi
+MAX_LAVORO = 3_000_000                   # coppie di riquadri e di lati confrontate, e altrettante per le coppie dubbie. Misurato
+#                                          il 31/12/2026 (x86_64, Python 3.11, un core) su tre file ostili che arrivano a un
+#                                          tetto: da 4 a 6 secondi
 MAX_COPPIE = 1000                        # coppie elencate
 MINIMO_PIANO = 80                        # milionesimi di grado al quadrato: a ogni latitudine non più di 1 m²
 BIT = 40                                 # cifre binarie dopo la virgola delle latitudini a metà di un lato
@@ -92,15 +95,17 @@ def _alto(lato, x):
     return (y0 << BIT) + ((y1 - y0) * (x - x0) << BIT) // (x1 - x0)
 
 
-def _tratti(a, b, lavoro):
-    """Per ogni coppia di lati con longitudini in comune: (segno, inizio, fine, altezze dell'uno e dell'altro ai due capi)."""
+def _tratti(a, b, lavoro, w=-2 * GIRO, e=2 * GIRO):
+    """Per ogni coppia di lati con longitudini in comune, fra `w` ed `e`: (segno, inizio, fine, altezze dell'uno e dell'altro
+    ai due capi)."""
     attivi = [[], []]
     for lato, chi in sorted([(x, 0) for x in a] + [(x, 1) for x in b]):
         altri = attivi[1 - chi] = [f for f in attivi[1 - chi] if f[2] > lato[0]]
         _conta(lavoro, 1 + len(altri))
         for f in altri:
-            inizio, fine = lato[0], min(lato[2], f[2])
-            yield lato[4] * f[4], inizio, fine, _alto(lato, inizio), _alto(lato, fine), _alto(f, inizio), _alto(f, fine)
+            inizio, fine = max(lato[0], w), min(lato[2], f[2], e)
+            if inizio < fine:
+                yield lato[4] * f[4], inizio, fine, _alto(lato, inizio), _alto(lato, fine), _alto(f, inizio), _alto(f, fine)
         attivi[chi].append(lato)
 
 
@@ -129,36 +134,92 @@ def _ettari(tratti):
     return math.fsum(parti) * geo.R_AUTALICO ** 2 / 10_000
 
 
-def _bordo(anelli, w, s, e, n):
-    """Quanto bordo cade nel riquadro, al più: per ogni lato, i tratti di longitudine e di latitudine che vi entrano."""
+def _bordo(lati, w, s, e, n):
+    """Quanto bordo cade nel riquadro, al più: di ogni lato (x0, y0, x1, y1), x0 <= x1, il pezzo fra `w` ed `e`, quanto è
+    lungo in longitudine e quanto in latitudine."""
     t = 0
-    for a in anelli:
-        for (x0, y0), (x1, y1) in zip(a, a[1:]):
-            dx, dy = min(max(x0, x1), e) - max(min(x0, x1), w), min(max(y0, y1), n) - max(min(y0, y1), s)
-            if dx >= 0 and dy >= 0:
-                t += dx + dy
+    for x0, y0, x1, y1 in lati:
+        a, b = max(x0, w), min(x1, e)
+        if a > b:
+            continue
+        if x0 < x1:
+            y0, y1 = (y0 + (y1 - y0) * (x - x0) / (x1 - x0) for x in (a, b))
+        alto = min(max(y0, y1), n) - max(min(y0, y1), s)
+        if alto >= 0:
+            t += b - a + alto
     return t
 
 
-def _comune(p, q, lavoro):
-    """Ettari comuni a due immagini, 0 se non c'è più di un bordo."""
+def _corto(p, q):
+    """I lati, da ovest a est, dell'immagine con meno vertici."""
+    return [min(u, v) + max(u, v) for a in min(p, q, key=lambda x: sum(map(len, x))) for u, v in zip(a, a[1:])]
+
+
+def _filo(w, s, e, n):
+    """Quanto possono distare due confini uguali: il doppio dove le coordinate cambiano segno, perché il troncamento sposta i
+    due vicini in versi opposti."""
+    return 2 if w <= 0 <= e or s <= 0 <= n else 1
+
+
+def _in_una_fetta(p, q, w, s, e, n, lavoro):
+    """p, q: anelli. C'è una fetta del riquadro, fra due meridiani, dove l'area comune è più di quella che fa un bordo? Si
+    guardano le metà, i quarti e così via: una zona larga metri non si vede sul totale di un confine di chilometri, si vede sul
+    pezzo di confine che le sta accanto. Il troncamento può portare nella fetta anche il bordo che le sta subito fuori,
+    quindi si conta fino a un milionesimo oltre."""
+    filo, fette = _filo(w, s, e, n), [(w, e, _lati(p), _lati(q), _corto(p, q))]
+    while fette:
+        w, e, a, b, c = fette.pop()
+        _conta(lavoro, 1 + (len(a) + len(b) + len(c)) // 4)
+        a, b = ([x for x in o if x[0] < e and x[2] > w] for o in (a, b))
+        c = [x for x in c if x[0] <= e + filo and x[2] >= w - filo]
+        piano = _piano(_tratti(a, b, lavoro, w, e))
+        if piano < MINIMO_PIANO:
+            continue
+        if piano > filo * _bordo(c, w - filo, s, e + filo, n):
+            return True
+        if e - w > 1:
+            fette += [(w, (w + e) // 2, a, b, c), ((w + e) // 2, e, a, b, c)]
+    return False
+
+
+def _comune(p, q, lavoro, a_fondo=False):
+    """Ettari comuni a due immagini, 0 se non c'è più di un bordo. None: sul riquadro intero non si distingue da un bordo;
+    `a_fondo` guarda le fette."""
     w, s, e, n = (f(x, y) for f, x, y in zip((max, max, min, min), p[0], q[0]))
     if w >= e or s >= n:
         return 0.0
     _conta(lavoro, (len(p[1]) + len(q[1])) // 4)                        # una passata sui lati, più breve di un confronto
     a, b = ([x for x in o[1] if x[0] < e and x[2] > w] for o in (p, q))
-    piano = _piano(_tratti(a, b, lavoro))
-    if piano < MINIMO_PIANO or piano <= _bordo(min(p[2], q[2], key=lambda x: sum(map(len, x))), w, s, e, n):
-        return 0.0
+    if a_fondo:                                                         # lungo un meridiano le fette sono fra due paralleli
+        if not _in_una_fetta(p[2], q[2], w, s, e, n, lavoro) and not _in_una_fetta(
+                *([[(y, x) for x, y in a] for a in o[2]] for o in (p, q)), s, w, n, e, lavoro):
+            return 0.0
+    else:
+        piano = _piano(_tratti(a, b, lavoro))
+        if piano < MINIMO_PIANO:
+            return 0.0
+        if piano <= _filo(w, s, e, n) * _bordo(_corto(p[2], q[2]), w, s, e, n):
+            return None
     return _ettari(_tratti(a, b, lavoro))
 
 
 def cerca(poligoni, lavoro):
     """poligoni: [(nome, [contorno, buco, ...]), ...], anelli chiusi di (longitudine, latitudine) intere in milionesimi di
-    grado. lavoro: un elenco di un intero, lo stesso per più file della stessa dichiarazione. Ritorna gli avvisi."""
-    avvisi, immagini, trovate, attive = [], [], {}, []
+    grado. lavoro: [0], lo stesso elenco per più file della stessa dichiarazione. Ritorna gli avvisi."""
+    avvisi, immagini, trovate, attive, dubbie = [], [], {}, [], []
     if len(poligoni) < 2:
         return []
+    if len(lavoro) == 1:
+        lavoro.append([0])                                              # il conto delle coppie dubbie, che si guardano dopo le altre
+
+    def segna(i, j, ettari):
+        if ettari >= geo.AREA_MINIMA:
+            coppia = tuple(o[3] for o in sorted((i, j), key=lambda o: o[4]))
+            if coppia not in trovate and len(trovate) == MAX_COPPIE:
+                raise _Tetto(f"oltre {MAX_COPPIE} coppie")
+            trovate[coppia] = trovate.get(coppia, 0.0) + ettari
+
+    incompleta = None
     try:
         for chi, (nome, anelli) in enumerate(poligoni):
             viste = _immagini(nome, anelli, chi, lavoro)
@@ -174,12 +235,18 @@ def cerca(poligoni, lavoro):
                     continue
                 _conta(lavoro, 1)
                 ettari = _comune(i, j, lavoro)
-                if ettari >= geo.AREA_MINIMA:
-                    coppia = tuple(o[3] for o in sorted((i, j), key=lambda o: o[4]))
-                    if coppia not in trovate and len(trovate) == MAX_COPPIE:
-                        raise _Tetto(f"oltre {MAX_COPPIE} coppie")
-                    trovate[coppia] = trovate.get(coppia, 0.0) + ettari
+                if ettari is None:
+                    dubbie.append((i, j))
+                else:
+                    segna(i, j, ettari)
             attive.append(i)
     except _Tetto as e:
-        avvisi.append(f"ricerca delle sovrapposizioni non completa ({e}): possono essercene altre")
+        incompleta = e
+    try:
+        for i, j in dubbie:
+            segna(i, j, _comune(i, j, lavoro[1], a_fondo=True))
+    except _Tetto as e:
+        incompleta = incompleta or e
+    if incompleta:
+        avvisi.append(f"ricerca delle sovrapposizioni non completa ({incompleta}): possono essercene altre")
     return [f"{a} e {b}: si sovrappongono per {h:.4f} ha" for (a, b), h in trovate.items()] + avvisi
