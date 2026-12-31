@@ -19,7 +19,7 @@
      "pinned": "7024c66ebe50b07970b192f591174933a351ad0c",
      "why": "the editors' draft text read for vc/firma.py (28/12/2026): a new rule shows up here before the TR"},
     {"id": "omega-nucleo-comune", "kind": "github-release", "ref": "robertolocatelli81-dev/omega-nucleo-comune",
-     "pinned": "v0.11.0", "why": "the copy in originwitness/base/_nucleo (ci.yml checks it is v0.11.0 unmodified)"},
+     "pinned": "v0.11.1", "why": "the copy in originwitness/base/_nucleo (ci.yml checks it is v0.11.1 unmodified)"},
     {"id": "omega-nucleo-fonti", "kind": "github-commit", "ref": "robertolocatelli81-dev/omega-nucleo-comune@main:fonti.py",
      "pinned": "54c9b0f1bf1ed5dd932e18fae29867f317f7cdbc",
      "why": "this check itself (.github/workflows/sources-drift.yml checks out fonti.py at this commit)"},

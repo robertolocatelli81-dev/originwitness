@@ -113,7 +113,7 @@ dell'elenco di fiducia UE al posto di quella predefinita: la ricevuta e la verif
    firma e percorso si rifiutano, come regola di questo progetto più severa di `openssl ts -verify`: un'ora che non è
    nella forma `AAAAMMGGhhmmss[.s…]Z` (RFC 3161 §2.4.2), un'estensione critica del TSTInfo, un
    certificato nominato in signingCertificate che non è nel percorso, e un percorso con un emittente che la marca, pur
-   nominandone altri, non nomina (regole 9 e 10 di omega-nucleo-comune 0.11.0).
+   nominandone altri, non nomina (regole 9 e 10 di omega-nucleo-comune 0.11.1).
 2. **OpenTimestamps**: lo stesso hash è ancorato alla catena Bitcoin tramite i calendari pubblici; la verifica finale
    non richiede di fidarsi di nessun ente. La risposta del calendario si legge tutta: se non è una prova nel formato
    OpenTimestamps con almeno un'attestazione in attesa di un calendario `https`, non c'è nessuna marca (una pagina
