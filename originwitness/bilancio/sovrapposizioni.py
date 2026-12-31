@@ -8,9 +8,11 @@ l'esito è un avviso, mai un rifiuto.
   asse (circa 11 cm), quindi due confini uguali con vertici diversi possono accavallarsi di una striscia sottile: si
   segnala solo l'area comune oltre 1 m² e oltre un milionesimo di grado per la lunghezza, nel riquadro comune, del bordo
   del poligono con meno vertici (somma dei tratti in longitudine e in latitudine: non meno di quella vera). Se sul riquadro
-  intero non è così, basta che lo sia in una sua fetta (metà, quarti, ottavi..., fra due meridiani o fra due paralleli).
-  Una striscia più stretta di così non si distingue da un bordo comune, e non è segnalata. Dove le coordinate cambiano segno
-  (equatore, meridiano zero) il troncamento allontana i due vicini, e la misura è il doppio.
+  intero non è così, basta che lo sia in una sua fetta (metà, quarti, ottavi..., fra due meridiani, fra due paralleli o
+  fra due diagonali). Una striscia più stretta di così non si distingue da un bordo comune, e non è segnalata; e nemmeno
+  una zona piccola che in ogni fetta ha accanto abbastanza bordo. Se il riquadro comune tocca una linea dove le coordinate
+  cambiano segno (equatore, meridiano zero, antimeridiano) il troncamento sposta i due vicini in versi opposti, e la misura
+  è il doppio.
 - Un lato lungo più di 180° di longitudine attraversa l'antimeridiano per la via breve. Se letto così il poligono non si
   chiude (gira intorno a un polo) o si incrocia, non è confrontato e l'avviso lo dice.
 - Il lavoro ha un tetto (MAX_LAVORO, MAX_COPPIE): oltre, l'avviso dice che la ricerca non è completa. I punti, che non
@@ -26,7 +28,7 @@ from . import geo
 GIRO = 360_000_000                       # milionesimi di grado
 MAX_LAVORO = 3_000_000                   # coppie di riquadri e di lati confrontate, e altrettante per le coppie dubbie. Misurato
 #                                          il 31/12/2026 (x86_64, Python 3.11, un core) su tre file ostili che arrivano a un
-#                                          tetto: da 4 a 6 secondi
+#                                          tetto: da 4 a 6 secondi; uno che arriva a tutti e due: 9 secondi
 MAX_COPPIE = 1000                        # coppie elencate
 MINIMO_PIANO = 80                        # milionesimi di grado al quadrato: a ogni latitudine non più di 1 m²
 BIT = 40                                 # cifre binarie dopo la virgola delle latitudini a metà di un lato
@@ -156,24 +158,24 @@ def _corto(p, q):
 
 
 def _filo(w, s, e, n):
-    """Quanto possono distare due confini uguali: il doppio dove le coordinate cambiano segno, perché il troncamento sposta i
-    due vicini in versi opposti."""
-    return 2 if w <= 0 <= e or s <= 0 <= n else 1
+    """Quanto possono distare due confini uguali: il doppio dove le coordinate cambiano segno (equatore, meridiano zero,
+    antimeridiano), perché il troncamento sposta i due vicini in versi opposti."""
+    return 2 if w <= 0 <= e or s <= 0 <= n or w <= GIRO // 2 <= e or w <= -GIRO // 2 <= e else 1
 
 
-def _in_una_fetta(p, q, w, s, e, n, lavoro):
+def _in_una_fetta(p, q, w, s, e, n, lavoro, filo, doppio=1):
     """p, q: anelli. C'è una fetta del riquadro, fra due meridiani, dove l'area comune è più di quella che fa un bordo? Si
     guardano le metà, i quarti e così via: una zona larga metri non si vede sul totale di un confine di chilometri, si vede sul
     pezzo di confine che le sta accanto. Il troncamento può portare nella fetta anche il bordo che le sta subito fuori,
-    quindi si conta fino a un milionesimo oltre."""
-    filo, fette = _filo(w, s, e, n), [(w, e, _lati(p), _lati(q), _corto(p, q))]
+    quindi si conta fino a un milionesimo oltre. `doppio`: 2 sulle diagonali, dove aree e spostamenti sono il doppio."""
+    filo, minimo, fette = filo * doppio, MINIMO_PIANO * doppio, [(w, e, _lati(p), _lati(q), _corto(p, q))]
     while fette:
         w, e, a, b, c = fette.pop()
         _conta(lavoro, 1 + (len(a) + len(b) + len(c)) // 4)
         a, b = ([x for x in o if x[0] < e and x[2] > w] for o in (a, b))
         c = [x for x in c if x[0] <= e + filo and x[2] >= w - filo]
         piano = _piano(_tratti(a, b, lavoro, w, e))
-        if piano < MINIMO_PIANO:
+        if piano < minimo:
             continue
         if piano > filo * _bordo(c, w - filo, s, e + filo, n):
             return True
@@ -190,9 +192,16 @@ def _comune(p, q, lavoro, a_fondo=False):
         return 0.0
     _conta(lavoro, (len(p[1]) + len(q[1])) // 4)                        # una passata sui lati, più breve di un confronto
     a, b = ([x for x in o[1] if x[0] < e and x[2] > w] for o in (p, q))
-    if a_fondo:                                                         # lungo un meridiano le fette sono fra due paralleli
-        if not _in_una_fetta(p[2], q[2], w, s, e, n, lavoro) and not _in_una_fetta(
-                *([[(y, x) for x, y in a] for a in o[2]] for o in (p, q)), s, w, n, e, lavoro):
+    if a_fondo:
+        # Fette fra due meridiani, fra due paralleli e fra due diagonali. Vicino a un angolo rientrante con un lato quasi lungo
+        # un meridiano e uno quasi lungo un parallelo le prime due contano tutti e due i lati, le diagonali solo il pezzo
+        # accanto. Sulle diagonali (x + y, x - y) aree e spostamenti del troncamento sono il doppio.
+        filo = _filo(w, s, e, n)
+        gira = lambda f: ([[f(x, y) for x, y in a] for a in o[2]] for o in (p, q))
+        if not (_in_una_fetta(*gira(lambda x, y: (x, y)), w, s, e, n, lavoro, filo)
+                or _in_una_fetta(*gira(lambda x, y: (y, x)), s, w, n, e, lavoro, filo)
+                or _in_una_fetta(*gira(lambda x, y: (x + y, x - y)), w + s, w - n, e + n, e - s, lavoro, filo, 2)
+                or _in_una_fetta(*gira(lambda x, y: (x - y, x + y)), w - n, w + s, e - s, e + n, lavoro, filo, 2)):
             return 0.0
     else:
         piano = _piano(_tratti(a, b, lavoro))

@@ -29,9 +29,11 @@ Of the new outcomes only `positivo_con_risposta` is a positive one. Negative att
   hectares, in the new key `avvisi_sovrapposizione` (`bilancio/sovrapposizioni.py`, standard library only). It is a warning:
   no file changes from `conforme` to anything else. The same key appears in the reports of `bilancio.dds`, `bilancio.sd` and
   `bilancio.gfc`. Up to 0.2.0 only two identical polygons were noticed.
-- `originwitness/base/_nucleo` is omega-nucleo-comune 0.11.1. On a Python up to 3.11 without the C module of `json`, the register and the
-  readers of `bilancio.dds` and of `bilancio.risposta_traces` refuse digits outside 0-9 and an escape `\u` without four hexadecimal
-  digits, which that Python takes; with the C module nothing changes.
+- `originwitness/base/_nucleo` is omega-nucleo-comune 0.11.1. On a Python up to 3.11 without the C module of `json`, the readers
+  that use the strict JSON of the common core (the register, `bilancio.dds`, `bilancio.risposta_traces`, `fascicolo`, `vc`,
+  `legalita.dichiara_lettura`) refuse digits outside 0-9 and an escape `\u` without four hexadecimal digits, which that Python
+  takes; with the C module nothing changes. `bilancio.geo` and `legalita.ocds` use the other reader of the core: on that Python
+  such an escape is still taken there, and in `legalita.ocds` such a digit too.
 - `bilancio/gs1.py` said that implementing the GS1 EUDR standard is royalty-free. GS1 promises less: its own intellectual
   property royalty-free to the greatest extent possible, or when necessary under a RAND licence, and patents of third
   parties are excluded. The sentence is corrected (`bilancio/GS1.md` already said it right); no code changes.

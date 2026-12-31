@@ -7,6 +7,8 @@ from fractions import Fraction
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from originwitness.bilancio import geo as G, sovrapposizioni as S  # noqa: E402
 
+GIRO = S.GIRO
+
 
 def raccolta(*anelli):
     """Un file con un appezzamento per anello, coordinate in milionesimi di grado (o testo già scritto)."""
@@ -104,6 +106,7 @@ class Sovrapposizioni(unittest.TestCase):
                 p = [(10_000_000, 45_000_000), (10_007_001, 45_009_973), (10_000_000, 45_009_973), (10_000_000, 45_000_000)]
                 q = [(10_000_000, 45_000_000), (10_007_001, 45_000_000), (10_007_001, 45_009_973), (m[0], m[1] + sposta), (10_000_000, 45_000_000)]
                 self.assertEqual(avvisi(p, q), [], (k, sposta))
+                self.assertEqual(avvisi(*([(20_000_000 - x, y) for x, y in a] for a in (p, q))), [], (k, sposta))   # allo specchio
         self.assertEqual(len(avvisi(a, rett(10_009_990, 45_000_000))), 1)                              # controllo: circa 80 cm
 
     def test_striscia_sul_bordo_di_un_poligono_grande(self):
@@ -157,6 +160,12 @@ class Sovrapposizioni(unittest.TestCase):
         p = [(0, -14_978), (52_692, 259), (100_000, 18_906), (100_000, 100_000), (0, 100_000), (0, -14_978)]
         q = [(0, -14_978), (23_696, -8_125), (41_327, -3_026), (52_692, 259), (100_000, 18_906), (100_000, -100_000), (0, -100_000), (0, -14_978)]
         self.assertEqual(avvisi(p, q), [])
+        # revisione del 31/12/2026: il riquadro comune tocca l'equatore senza passarlo (i vertici di -0,9 sono scritti 0)
+        p = [(10_000_000, 0), (10_005_098, -1), (10_007_080, -1), (10_007_984, -1), (10_027_880, -1), (10_059_135, -2), (10_077_549, 0),
+             (10_080_467, 0), (10_100_000, 0), (10_100_000, -1_000), (10_000_000, -1_000), (10_000_000, 0)]
+        q = [(10_000_000, 0), (10_000_062, 0), (10_002_936, 0), (10_007_984, -1), (10_057_578, -2), (10_059_135, -2), (10_060_707, -2),
+             (10_100_000, 0), (10_100_000, 1_000), (10_000_000, 1_000), (10_000_000, 0)]
+        self.assertEqual(avvisi(p, q), [])
 
     def test_il_bordo_appena_fuori_dalla_fetta(self):
         """Lo stesso confine scritto da due vicini, trovato a caso il 31/12/2026: quasi verticale, il lato dell'uno cade nella
@@ -165,6 +174,58 @@ class Sovrapposizioni(unittest.TestCase):
         d = [(0, -173), (2, -849), (1_504, -1_030), (1_617, -669), (1_820, -783), (1_975, -869)]
         p, q = c + [(5_000, 5_000), (0, 5_000), c[0]], d + [(5_000, -5_000), (0, -5_000), d[0]]
         self.assertEqual(avvisi(*([(10**7 + x, 45 * 10**6 + y) for x, y in a] for a in (p, q))), [])
+
+    def test_dente_accanto_a_un_angolo_rientrante(self):
+        """Revisione del 31/12/2026: un terreno a L girato di poco, il vicino nell'incavo con un dente di una decina di metri
+        che entra subito sopra l'angolo. Fra due meridiani c'è tutto il lato quasi verticale, fra due paralleli tutto quello
+        quasi orizzontale: il dente si vede solo fra due diagonali."""
+        def elle(lato, giro, dente, sopra=2):
+            c, s = math.cos(giro), math.sin(giro)
+            def p(x, y):
+                return round(x * c - y * s) + 10**7, round(x * s + y * c) + 45 * 10**6
+            l = [p(0, 0), p(2 * lato, 0), p(2 * lato, lato), p(lato, lato), p(lato, 2 * lato), p(0, 2 * lato), p(0, 0)]
+            q = [p(lato, lato), p(2 * lato, lato), p(2 * lato, 2 * lato), p(lato, 2 * lato)]
+            if dente:
+                q += [p(lato, lato + sopra + dente), p(lato - dente, lato + sopra + dente), p(lato - dente, lato + sopra), p(lato, lato + sopra)]
+            return l, q + q[:1]
+        for lato, giro, dente in ((10_000, .01, 90), (30_000, .005, 150), (100_000, .003, 290), (10_000, math.pi / 2 + .01, 90),
+                                  (10_000, math.pi / 4 + .01, 90), (10_000, .01, 20)):
+            self.assertEqual(len(avvisi(*elle(lato, giro, dente))), 1, (lato, giro, dente))
+            self.assertEqual(avvisi(*elle(lato, giro, 0)), [], (lato, giro))                           # senza dente: un bordo
+        # una lingua sottile dell'altro che punta all'angolo, lungo una diagonale: il dente si vede solo fra le diagonali dell'altro
+        # verso. Tutto girato di 45 e di 135 gradi: solo fra due paralleli, solo fra due meridiani
+        def lingua(specchio, dente, giro, L=10_000, sopra=2):
+            c, s = math.cos(giro), math.sin(giro)
+            def p(x, y):
+                x, y = round(x * c - y * s), round(x * s + y * c)
+                return (-x if specchio else x) + 10**7, y + 45 * 10**6
+            li = [p(2 * L, 2 * L + sopra + 20), p(L + 300, L + 300 + sopra), p(2 * L, 2 * L + sopra - 20)]
+            u = [p(0, 0), p(3 * L, 0), p(3 * L, 3 * L), p(2 * L, 3 * L)] + li + [p(2 * L, L), p(L, L), p(L, 3 * L), p(0, 3 * L), p(0, 0)]
+            q = [p(L, L), p(2 * L, L)] + li[::-1] + [p(2 * L, 3 * L), p(L, 3 * L)]
+            if dente:
+                q += [p(L, L + sopra + dente), p(L - dente, L + sopra + dente), p(L - dente, L + sopra), p(L, L + sopra)]
+            return u, q + q[:1]
+        for giro in (.01, math.pi / 4 + .01, 3 * math.pi / 4 + .01):
+            for specchio in (False, True):
+                self.assertEqual((len(avvisi(*lingua(specchio, 90, giro))), avvisi(*lingua(specchio, 0, giro))), (1, []), (giro, specchio))
+        # sulle diagonali anche il minimo è il doppio: 7 x 7 milionesimi sono meno di 1 m² in ogni fetta
+        i, j = (S._immagini(str(k), [a], k, [0])[0] for k, a in enumerate((rett(0, 0, 100, 100), rett(93, 93, 100, 100))))
+        self.assertEqual(S._comune(i, j, [0], a_fondo=True), 0.0)
+        i, j = (S._immagini(str(k), [a], k, [0])[0] for k, a in enumerate((rett(0, 0, 100, 100), rett(91, 91, 100, 100))))
+        self.assertGreater(S._comune(i, j, [0], a_fondo=True), 0)                                      # 9 x 9: controllo
+
+    def test_confine_sull_antimeridiano(self):
+        """Revisione del 31/12/2026: anche a 180 gradi il troncamento sposta i due vicini in versi opposti. Lo stesso confine,
+        quasi lungo il meridiano, con un punto in più per ciascuno subito prima e subito dopo: una striscia larga 2."""
+        est, ovest = -179_999_999, 179_999_999
+        def vicini(punta):
+            return ([(ovest, 10_000_000), (est, 10_050_001), (est, 10_100_000), (179_900_000, 10_100_000), (179_900_000, 10_010_000), (ovest, 10_000_000)],
+                    [(ovest, 10_000_000), (-179_900_000, 10_000_000), (-179_900_000, 10_090_000), (est, 10_100_000), (punta, 10_049_999), (ovest, 10_000_000)])
+        self.assertEqual(avvisi(*vicini(ovest)), [])
+        self.assertEqual(len(avvisi(*vicini(ovest - 3))), 1)                                           # larga 5: non è più un bordo
+        for w, e in ((GIRO // 2 - 5, GIRO // 2), (GIRO // 2, GIRO // 2 + 5), (-GIRO // 2 - 5, -GIRO // 2), (-GIRO // 2, -GIRO // 2 + 5)):
+            self.assertEqual(S._filo(w, 10, e, 20), 2, (w, e))
+        self.assertEqual((S._filo(GIRO // 2 - 5, 10, GIRO // 2 - 1, 20), S._filo(-GIRO // 2 + 1, 10, -5, 20)), (1, 1))
 
     def test_confini_comuni_troncati(self):
         """Lo stesso confine, vero in numeri con la virgola, scritto da due vicini che hanno rilevato punti diversi e troncato: mai
